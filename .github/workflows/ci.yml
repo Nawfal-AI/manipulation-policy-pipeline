@@ -20,7 +20,9 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install test dependencies
-        run: pip install numpy pytest torch --index-url https://download.pytorch.org/whl/cpu
+        run: |
+          pip install numpy pytest
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Run tests
         run: pytest test_env.py -v
 
@@ -36,8 +38,8 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: |
-          pip install numpy torch scipy onnx onnxruntime \
-            --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy scipy onnx onnxruntime
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Generate demo data and checkpoint
         run: |
           python generate_demos.py
@@ -100,8 +102,8 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: |
-          pip install numpy torch scipy mlflow evidently \
-            --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy scipy mlflow evidently
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Start MLflow server
         run: |
           mlflow server --host 0.0.0.0 --port 5000 \
