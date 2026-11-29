@@ -1,0 +1,83 @@
+version: "3.8"
+
+# ML Platform — full stack with multi-model router
+#
+# Services:
+#   platform    — multi-model FastAPI router (platform/serving/model_router.py)
+#   mlflow      — experiment tracking + model registry
+#   prometheus  — metrics scraping
+#   grafana     — multi-model dashboard (auto-provisioned)
+#
+# Usage:
+#   docker compose -f docker-compose.platform.yml up --build
+#
+# Then:
+#   Platform API  : http://localhost:8001/docs
+#   Model list    : http://localhost:8001/models
+#   MLflow UI     : http://localhost:5000
+#   Prometheus    : http://localhost:9090
+#   Grafana       : http://localhost:3000  (admin / admin)
+
+services:
+
+  platform:
+    build:
+      context: .
+      dockerfile: Dockerfile.platform
+    ports:
+      - "8001:8001"
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    volumes:
+      # Mount checkpoints for local testing without pulling from registry
+      - ./checkpoints:/app/checkpoints:ro
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.13.0
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/mlflow/mlruns
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri /mlflow/mlruns
+      --default-artifact-root /mlflow/mlruns
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.platform.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - platform
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+    volumes:
+      # Auto-provision the multi-model platform dashboard
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/platform_dashboard.json:/var/lib/grafana/dashboards/platform_dashboard.json:ro
+    depends_on:
+      - prometheus

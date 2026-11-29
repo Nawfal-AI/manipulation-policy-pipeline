@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  # Multi-model platform server
+  - job_name: "ml-platform"
+    static_configs:
+      - targets: ["platform:8001"]
+    metrics_path: /metrics
+
+  # Legacy single-model server (backward compatible)
+  - job_name: "policy-server"
+    static_configs:
+      - targets: ["policy-server:8000"]
+    metrics_path: /metrics

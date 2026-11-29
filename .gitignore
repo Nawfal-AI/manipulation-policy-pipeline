@@ -13,3 +13,18 @@ mlflow.db
 monitoring/drift/drift_report.html
 monitoring/drift/drift_report_summary.json
 benchmarks/policy.onnx
+# Model checkpoints — large binary files, not for GitHub
+# Download from Releases page or regenerate with: python generate_demos.py && python mlflow/mlflow_tracking.py
+checkpoints/*.pt
+checkpoints/*.onnx
+
+# ONNX export artefacts
+benchmarks/*.onnx
+benchmarks/*.onnx.data
+benchmarks/hetero/*.onnx
+benchmarks/hetero/model_export.onnx
+
+# Grafana and MLflow runtime state
+mlruns/
+mlflow.db
+monitoring/drift/drift_report.html

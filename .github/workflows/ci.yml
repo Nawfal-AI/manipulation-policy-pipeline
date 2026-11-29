@@ -1,5 +1,8 @@
 name: CI
 
+# Single unified pipeline — replaces the original ci.yml
+# Stages: test → hetero benchmark → promotion gate → Docker build/push
+
 on:
   push:
     branches: [main]
@@ -7,7 +10,9 @@ on:
     branches: [main]
 
 jobs:
+  # ── 1. Unit tests ────────────────────────────────────────────────────────
   test:
+    name: Unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,15 +20,125 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install test dependencies
-        run: pip install numpy pytest
+        run: pip install numpy pytest torch --index-url https://download.pytorch.org/whl/cpu
       - name: Run tests
         run: pytest test_env.py -v
 
-  build-and-push:
-    needs: test
+  # ── 2. Heterogeneous benchmark (CPU-only in GitHub-hosted runners) ───────
+  benchmark:
+    name: Heterogeneous inference benchmark
     runs-on: ubuntu-latest
-    # Only build/push on actual pushes to main, not on PRs from forks
-    if: github.event_name == 'push'
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          pip install numpy torch scipy onnx onnxruntime \
+            --index-url https://download.pytorch.org/whl/cpu
+      - name: Generate demo data and checkpoint
+        run: |
+          python generate_demos.py
+          python -c "
+          import sys; sys.path.insert(0,'.')
+          from mlflow import set_tracking_uri
+          set_tracking_uri('file:./mlruns')
+          from mlflow.tracking import MlflowClient
+          import mlflow, torch, numpy as np
+          from models import BCPolicy
+          d = np.load('data/demos.npz')
+          obs, act = d['obs'], d['actions']
+          model = BCPolicy()
+          opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+          obs_t = torch.tensor(obs, dtype=torch.float32)
+          act_t = torch.tensor(act, dtype=torch.float32)
+          obs_mean = obs_t.mean(0); obs_std = obs_t.std(0).clamp(min=1e-8)
+          obs_n = (obs_t - obs_mean) / obs_std
+          for _ in range(20):
+              loss = ((model(obs_n) - act_t)**2).mean()
+              opt.zero_grad(); loss.backward(); opt.step()
+          import os; os.makedirs('checkpoints', exist_ok=True)
+          torch.save({'model_state_dict': model.state_dict(),
+                      'obs_mean': obs_mean, 'obs_std': obs_std,
+                      'policy_type': 'bc'}, 'checkpoints/bc_policy.pt')
+          print('checkpoint saved, loss=', loss.item())
+          "
+      - name: Run heterogeneous benchmark
+        run: |
+          python benchmarks/hetero/hetero_benchmark.py \
+            --checkpoint checkpoints/bc_policy.pt \
+            --latency-budget-ms 200.0 \
+            --ci
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: |
+            benchmarks/hetero/results.md
+            benchmarks/hetero/results.json
+      - name: Commit benchmark results
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add benchmarks/hetero/results.md benchmarks/hetero/results.json || true
+          git diff --cached --quiet || git commit -m "ci: update hetero benchmark results [skip ci]"
+          git push || true
+
+  # ── 3. Promotion gate (push to main only) ───────────────────────────────
+  promotion-gate:
+    name: Promotion gate
+    runs-on: ubuntu-latest
+    needs: benchmark
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          pip install numpy torch scipy mlflow evidently \
+            --index-url https://download.pytorch.org/whl/cpu
+      - name: Start MLflow server
+        run: |
+          mlflow server --host 0.0.0.0 --port 5000 \
+            --backend-store-uri file:./mlruns &
+          sleep 8
+        env:
+          MLFLOW_TRACKING_URI: http://localhost:5000
+      - name: Train and register model
+        run: |
+          python generate_demos.py
+          python mlflow/mlflow_tracking.py \
+            --policy bc --data data/demos.npz --epochs 20
+        env:
+          MLFLOW_TRACKING_URI: http://localhost:5000
+        continue-on-error: true
+      - name: Run promotion gate (dry-run in CI)
+        run: |
+          python platform/registry/promotion_gate.py \
+            --model-name manipulation-policy-prod \
+            --max-loss 0.5 \
+            --max-latency-ms 200.0 \
+            --data data/demos.npz \
+            --dry-run
+        env:
+          MLFLOW_TRACKING_URI: http://localhost:5000
+      - name: Upload gate result
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-result
+          path: platform/registry/gate_result.json
+
+  # ── 4. Build and push Docker image ──────────────────────────────────────
+  build-and-push:
+    name: Build and push Docker image
+    runs-on: ubuntu-latest
+    needs: promotion-gate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write
@@ -38,14 +153,22 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Compute lowercase image name
-        # Docker/OCI image references must be entirely lowercase.
-        # github.repository ("Nawfal-AI/manipulation-policy-pipeline")
-        # contains uppercase letters, which fails tag validation immediately.
-        run: echo "IMAGE_NAME=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
-      - name: Build and push
+        run: |
+          echo "IMAGE_NAME=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+      - name: Build and push platform server
         uses: docker/build-push-action@v5
         with:
           context: .
+          file: Dockerfile.platform
+          push: true
+          tags: |
+            ghcr.io/${{ env.IMAGE_NAME }}/platform-server:latest
+            ghcr.io/${{ env.IMAGE_NAME }}/platform-server:${{ github.sha }}
+      - name: Build and push original policy server
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
           push: true
           tags: |
             ghcr.io/${{ env.IMAGE_NAME }}/policy-server:latest
