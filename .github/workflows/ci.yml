@@ -43,30 +43,31 @@ jobs:
       - name: Generate demo data and checkpoint
         run: |
           python generate_demos.py
-          python -c "
-          import sys; sys.path.insert(0,'.')
-          from mlflow import set_tracking_uri
-          set_tracking_uri('file:./mlruns')
-          from mlflow.tracking import MlflowClient
-          import mlflow, torch, numpy as np
+          python - << 'PYEOF'
+          import sys, os, torch, numpy as np
+          sys.path.insert(0, '.')
           from models import BCPolicy
           d = np.load('data/demos.npz')
           obs, act = d['obs'], d['actions']
-          model = BCPolicy()
-          opt = torch.optim.Adam(model.parameters(), lr=1e-3)
           obs_t = torch.tensor(obs, dtype=torch.float32)
           act_t = torch.tensor(act, dtype=torch.float32)
-          obs_mean = obs_t.mean(0); obs_std = obs_t.std(0).clamp(min=1e-8)
+          obs_mean = obs_t.mean(0)
+          obs_std = obs_t.std(0).clamp(min=1e-8)
           obs_n = (obs_t - obs_mean) / obs_std
+          model = BCPolicy()
+          opt = torch.optim.Adam(model.parameters(), lr=1e-3)
           for _ in range(20):
-              loss = ((model(obs_n) - act_t)**2).mean()
+              loss = ((model(obs_n) - act_t) ** 2).mean()
               opt.zero_grad(); loss.backward(); opt.step()
-          import os; os.makedirs('checkpoints', exist_ok=True)
-          torch.save({'model_state_dict': model.state_dict(),
-                      'obs_mean': obs_mean, 'obs_std': obs_std,
-                      'policy_type': 'bc'}, 'checkpoints/bc_policy.pt')
-          print('checkpoint saved, loss=', loss.item())
-          "
+          os.makedirs('checkpoints', exist_ok=True)
+          torch.save({
+              'model_state_dict': model.state_dict(),
+              'obs_mean': obs_mean,
+              'obs_std': obs_std,
+              'policy_type': 'bc',
+          }, 'checkpoints/bc_policy.pt')
+          print('checkpoint saved, loss=', round(loss.item(), 6))
+          PYEOF
       - name: Run heterogeneous benchmark
         run: |
           python benchmarks/hetero/hetero_benchmark.py \
