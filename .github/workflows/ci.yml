@@ -38,7 +38,7 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: |
-          pip install numpy scipy onnx onnxruntime
+          pip install numpy scipy onnx onnxruntime onnxscript
           pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Generate demo data and checkpoint
         run: |

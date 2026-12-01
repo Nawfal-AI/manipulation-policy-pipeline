@@ -149,15 +149,28 @@ def benchmark_onnx(model, batch_size: int, export_path: str) -> dict:
     model_cpu = model.cpu().float()
     dummy = torch.randn(1, 8)
     os.makedirs(os.path.dirname(export_path), exist_ok=True)
-    torch.onnx.export(
-        model_cpu,
-        dummy,
-        export_path,
-        input_names=["observation"],
-        output_names=["action"],
-        dynamic_axes={"observation": {0: "batch_size"}, "action": {0: "batch_size"}},
-        opset_version=17,
-    )
+
+    # torch.onnx.export requires onnxscript in torch>=2.0.
+    # Catch any export failure gracefully so a missing optional
+    # dependency does not fail the whole benchmark run.
+    try:
+        torch.onnx.export(
+            model_cpu,
+            dummy,
+            export_path,
+            input_names=["observation"],
+            output_names=["action"],
+            dynamic_axes={"observation": {0: "batch_size"}, "action": {0: "batch_size"}},
+            opset_version=17,
+        )
+    except Exception as e:
+        reason = type(e).__name__ + ": " + str(e).splitlines()[0][:120]
+        print(f"  [onnx export failed] {reason}")
+        return {
+            "target": "onnx_runtime",
+            "batch_size": batch_size,
+            "skipped": f"export failed: {reason}",
+        }
 
     providers = (
         ["CUDAExecutionProvider", "CPUExecutionProvider"]
