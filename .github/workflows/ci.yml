@@ -43,31 +43,7 @@ jobs:
       - name: Generate demo data and checkpoint
         run: |
           python generate_demos.py
-          python - << 'PYEOF'
-          import sys, os, torch, numpy as np
-          sys.path.insert(0, '.')
-          from models import BCPolicy
-          d = np.load('data/demos.npz')
-          obs, act = d['obs'], d['actions']
-          obs_t = torch.tensor(obs, dtype=torch.float32)
-          act_t = torch.tensor(act, dtype=torch.float32)
-          obs_mean = obs_t.mean(0)
-          obs_std = obs_t.std(0).clamp(min=1e-8)
-          obs_n = (obs_t - obs_mean) / obs_std
-          model = BCPolicy()
-          opt = torch.optim.Adam(model.parameters(), lr=1e-3)
-          for _ in range(20):
-              loss = ((model(obs_n) - act_t) ** 2).mean()
-              opt.zero_grad(); loss.backward(); opt.step()
-          os.makedirs('checkpoints', exist_ok=True)
-          torch.save({
-              'model_state_dict': model.state_dict(),
-              'obs_mean': obs_mean,
-              'obs_std': obs_std,
-              'policy_type': 'bc',
-          }, 'checkpoints/bc_policy.pt')
-          print('checkpoint saved, loss=', round(loss.item(), 6))
-          PYEOF
+          python scripts/ci_generate_checkpoint.py
       - name: Run heterogeneous benchmark
         run: |
           python benchmarks/hetero/hetero_benchmark.py \
