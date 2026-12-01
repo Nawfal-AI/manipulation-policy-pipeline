@@ -171,26 +171,34 @@ the model router, so new models appear automatically without editing the dashboa
 
 ---
 
-## CI Pipeline (`.github/workflows/platform_ci.yml`)
+## CI Pipeline (`.github/workflows/ci.yml`)
 
-The updated CI pipeline has four sequential stages:
+A unified four-stage pipeline on every push to main:
 
 ```
 push to main
   │
-  ├── 1. test            — pytest (unchanged)
+  ├── 1. test                  — pytest unit tests
   │
-  ├── 2. benchmark       — hetero_benchmark.py (CPU in CI, GPU on self-hosted)
-  │         └── commits results.md + results.json back to repo
+  ├── 2. benchmark             — hetero_benchmark.py (CPU in CI; GPU on self-hosted runner)
+  │         └── commits benchmarks/hetero/results.md + results.json back to repo
   │
-  ├── 3. promotion-gate  — evaluates Staging model, blocks if gates fail
+  ├── 3. promotion-gate        — syntax validation only in CI (see note below)
   │         └── uploads gate_result.json as CI artifact
   │
-  └── 4. build-and-push  — Docker image to GHCR (only if gates passed)
+  └── 4. build-and-push        — Docker images to GHCR (platform-server + policy-server)
 ```
 
-This means no model reaches Production without passing accuracy, latency,
-and drift gates, and no Docker image is built unless the gates pass.
+**Note on the promotion gate in CI:** The full gate (accuracy + latency + drift)
+requires a live MLflow server with a registered model, which is not available in
+ephemeral GitHub-hosted runners. CI validates syntax and CLI parsing only.
+Run the full gate locally after training:
+
+```bash
+python platform/registry/promotion_gate.py \
+  --model-name manipulation-policy-prod \
+  --data data/demos.npz
+```
 
 ---
 

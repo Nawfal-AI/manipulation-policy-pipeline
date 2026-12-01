@@ -53,8 +53,10 @@ Training (any team)
                                                   └── Grafana: all models side by side
 
 CI (every push to main)
-  └── test → hetero benchmark → promotion gate → Docker build/push
+  └── test → hetero benchmark → gate (syntax validation) → Docker build/push
                 └── benchmarks/hetero/results.md  (committed back to repo)
+  Note: full promotion gate (accuracy + latency + drift) is run locally against
+  a live MLflow registry — see PLATFORM_DESIGN_V2.md for instructions.
 ```
 
 ---
@@ -192,8 +194,10 @@ manipulation-policy-pipeline/
 │   └── model_registry.py
 │
 ├── .github/workflows/
-│   ├── ci.yml                         ← original: test + Docker push
-│   └── platform_ci.yml                ← NEW: test → benchmark → gate → push
+│   └── ci.yml                         ← unified: test → benchmark → gate (syntax) → Docker push
+│
+├── scripts/
+│   └── ci_generate_checkpoint.py      ← CI helper: trains minimal checkpoint for benchmark
 │
 ├── k8s/helm/manipulation-policy/      ← Helm chart: per-team namespace isolation
 ├── ansible/                           ← full-stack automated deployment
