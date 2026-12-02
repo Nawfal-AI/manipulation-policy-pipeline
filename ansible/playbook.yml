@@ -1,25 +1,25 @@
 ---
-# Ansible playbook — deploy the full manipulation-policy-pipeline stack
+# Ansible playbook - deploy the full manipulation-policy-pipeline stack
 # to a fresh Ubuntu 22.04 server (or local Docker test container).
 #
 # What it does:
-#   1. Installs Docker + Docker Compose on the target machine
-#   2. Copies the project files to /opt/manipulation-policy-pipeline
-#   3. Starts all services: policy-server, Prometheus, Grafana, MLflow
+# 1. Installs Docker + Docker Compose on the target machine
+# 2. Copies the project files to /opt/manipulation-policy-pipeline
+# 3. Starts all services: policy-server, Prometheus, Grafana, MLflow
 #
 # Usage:
-#   # Against a real remote server:
-#   ansible-playbook ansible/playbook.yml -i ansible/inventory.ini
+# # Against a real remote server:
+# ansible-playbook ansible/playbook.yml -i ansible/inventory.ini
 #
-#   # Local test with Docker (see ansible/README.md for setup):
-#   ansible-playbook ansible/playbook.yml -i ansible/inventory_local.ini
+# # Local test with Docker (see ansible/README.md for setup):
+# ansible-playbook ansible/playbook.yml -i ansible/inventory_local.ini
 #
 # Requirements on control machine (your MacBook):
-#   pip install ansible
+# pip install ansible
 
 - name: Deploy manipulation-policy-pipeline
   hosts: ml_servers
-  become: true   # sudo
+  become: true # sudo
 
   vars:
     app_dir: /opt/manipulation-policy-pipeline
@@ -107,7 +107,7 @@
       community.docker.docker_compose_v2:
         project_src: "{{ app_dir }}"
         pull: always
-      ignore_errors: true   # graceful if no internet on target
+      ignore_errors: true # graceful if no internet on target
 
     - name: Start all services with Docker Compose
       community.docker.docker_compose_v2:
@@ -128,7 +128,7 @@
       debug:
         msg:
           - "✅ Deployment complete"
-          - "  Policy API  : http://{{ ansible_host }}:{{ api_port }}/docs"
-          - "  Prometheus  : http://{{ ansible_host }}:{{ prometheus_port }}"
-          - "  Grafana     : http://{{ ansible_host }}:{{ grafana_port }} (admin/admin)"
-          - "  MLflow UI   : http://{{ ansible_host }}:{{ mlflow_port }}"
+          - " Policy API : http://{{ ansible_host }}:{{ api_port }}/docs"
+          - " Prometheus : http://{{ ansible_host }}:{{ prometheus_port }}"
+          - " Grafana : http://{{ ansible_host }}:{{ grafana_port }} (admin/admin)"
+          - " MLflow UI : http://{{ ansible_host }}:{{ mlflow_port }}"

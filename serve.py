@@ -2,7 +2,7 @@
 FastAPI inference server: the deployment-facing wrapper around a trained
 policy checkpoint. This is the piece that plays the role of "the interface a
 Forward Deployed Engineer builds between a customer's model and their robot's
-control loop" — a well-defined API, health checks, and metrics, not just a
+control loop" - a well-defined API, health checks, and metrics, not just a
 model in a notebook.
 """
 import os
@@ -28,7 +28,7 @@ _state = {"model": None, "obs_mean": None, "obs_std": None, "policy_type": None}
 
 
 class ObservationRequest(BaseModel):
-    observation: list[float]  # length-8 vector: [ee(2), object(2), goal(2), object-goal(2)]
+    observation: list[float] # length-8 vector: [ee(2), object(2), goal(2), object-goal(2)]
 
 
 class ActionResponse(BaseModel):
@@ -41,7 +41,7 @@ class ActionResponse(BaseModel):
 def load_model():
     if not os.path.exists(CHECKPOINT_PATH):
         # Don't crash on startup with no checkpoint present (e.g. first container
-        # build before training has run) — fail loudly and clearly on /predict
+        # build before training has run) - fail loudly and clearly on /predict
         # instead, so `docker run` for a smoke test doesn't require a checkpoint.
         print(f"WARNING: checkpoint not found at {CHECKPOINT_PATH}. /predict will 503 until it exists.")
         return

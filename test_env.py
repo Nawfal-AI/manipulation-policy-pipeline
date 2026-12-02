@@ -1,4 +1,4 @@
-"""Basic tests — enough for CI to catch real regressions, not exhaustive coverage."""
+"""Basic tests - enough for CI to catch real regressions, not exhaustive coverage."""
 import numpy as np
 
 from envs.push_env import PushEnv, PushEnvConfig, ScriptedExpert
@@ -38,12 +38,12 @@ def test_scripted_expert_solves_task():
             obs, _, done, info = env.step(action)
         successes += info["success"]
     success_rate = successes / trials
-    assert success_rate > 0.95, f"Expert success rate dropped to {success_rate:.2%} — check env dynamics"
+    assert success_rate > 0.95, f"Expert success rate dropped to {success_rate:.2%} - check env dynamics"
 
 
 def test_action_clipping():
     cfg = PushEnvConfig(max_step=0.05, seed=0)
     env = PushEnv(cfg)
     env.reset()
-    obs, _, _, _ = env.step(np.array([10.0, 10.0]))  # wildly out-of-range action
+    obs, _, _, _ = env.step(np.array([10.0, 10.0])) # wildly out-of-range action
     assert np.all(np.abs(env.ee_pos) <= cfg.world_size + 1e-6)

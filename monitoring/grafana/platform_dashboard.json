@@ -17,7 +17,7 @@
     { "type": "panel", "id": "table", "name": "Table", "version": "" }
   ],
   "annotations": { "list": [] },
-  "description": "ML Platform — all registered models side by side. Latency, throughput, error rate, and drift per model.",
+  "description": "ML Platform - all registered models side by side. Latency, throughput, error rate, and drift per model.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -223,7 +223,7 @@
   "time": { "from": "now-1h", "to": "now" },
   "timepicker": {},
   "timezone": "browser",
-  "title": "ML Platform — All Models",
+  "title": "ML Platform - All Models",
   "uid": "ml-platform-v1",
   "version": 1
 }

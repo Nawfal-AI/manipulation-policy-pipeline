@@ -1,26 +1,26 @@
 # Ansible Deployment
 
 Automates deploying the full stack (policy server, Prometheus, Grafana, MLflow)
-to any Ubuntu 22.04 machine — a fresh cloud VM or a local Docker test container.
+to any Ubuntu 22.04 machine - a fresh cloud VM or a local Docker test container.
 
 ## What it installs on the target machine
 - Docker Engine + Docker Compose plugin
 - All project services via `docker compose up`
 
-## Requirements (on your MacBook — control machine only)
+## Requirements (on your MacBook - control machine only)
 ```bash
 pip install ansible
 ansible-galaxy collection install community.docker
 ```
 
-## Option A — Deploy to a real server
+## Option A - Deploy to a real server
 1. Edit `inventory.ini` with your server's IP and SSH key path
 2. Run:
 ```bash
 ansible-playbook ansible/playbook.yml -i ansible/inventory.ini
 ```
 
-## Option B — Test locally with Docker (no cloud needed)
+## Option B - Test locally with Docker (no cloud needed)
 This spins up a Docker container that acts as the "remote server":
 
 ```bash

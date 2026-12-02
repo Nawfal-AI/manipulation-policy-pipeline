@@ -6,9 +6,9 @@ it to Production. If any gate fails the promotion is blocked and the
 CI step exits non-zero, preventing deployment.
 
 Gates:
-  1. Accuracy gate   — final_loss must be below a configured threshold
-  2. Latency gate    — p95 inference latency must be below budget (ms)
-  3. Drift gate      — no data drift detected on validation observations
+  1. Accuracy gate - final_loss must be below a configured threshold
+  2. Latency gate - p95 inference latency must be below budget (ms)
+  3. Drift gate - no data drift detected on validation observations
 
 Usage (CI):
     python platform/registry/promotion_gate.py \\
@@ -49,7 +49,7 @@ def _load_model_from_registry(client: MlflowClient, model_name: str):
     versions = client.search_model_versions(f"name='{model_name}'")
     staging = [v for v in versions if v.current_stage == "Staging"]
     if not staging:
-        print(f"[gate] FAIL — no Staging version found for '{model_name}'")
+        print(f"[gate] FAIL - no Staging version found for '{model_name}'")
         sys.exit(1)
     latest = max(staging, key=lambda v: int(v.version))
     print(f"[gate] Evaluating version {latest.version} (run_id={latest.run_id})")
@@ -62,7 +62,7 @@ def gate_accuracy(client: MlflowClient, model_version, max_loss: float) -> bool:
     loss = run.data.metrics.get("final_loss", float("inf"))
     passed = loss <= max_loss
     status = "PASS" if passed else "FAIL"
-    print(f"[gate][accuracy] final_loss={loss:.5f}  threshold={max_loss}  {status}")
+    print(f"[gate][accuracy] final_loss={loss:.5f} threshold={max_loss} {status}")
     return passed
 
 
@@ -76,7 +76,7 @@ def gate_latency(client: MlflowClient, model_version, max_latency_ms: float) -> 
     artifact_dir = client.download_artifacts(model_version.run_id, "checkpoints")
     ckpt_files = [f for f in os.listdir(artifact_dir) if f.endswith(".pt")]
     if not ckpt_files:
-        print("[gate][latency] FAIL — no .pt checkpoint artifact found")
+        print("[gate][latency] FAIL - no .pt checkpoint artifact found")
         return False
 
     ckpt_path = os.path.join(artifact_dir, ckpt_files[0])
@@ -100,15 +100,15 @@ def gate_latency(client: MlflowClient, model_version, max_latency_ms: float) -> 
     p95 = float(np.percentile(latencies, 95))
     passed = p95 <= max_latency_ms
     status = "PASS" if passed else "FAIL"
-    print(f"[gate][latency] p95={p95:.3f}ms  threshold={max_latency_ms}ms  {status}")
+    print(f"[gate][latency] p95={p95:.3f}ms threshold={max_latency_ms}ms {status}")
     return passed
 
 
 def gate_drift(data_path: str, threshold: float) -> bool:
     """Gate 3: run Evidently drift check on validation observations."""
     if not os.path.exists(data_path):
-        print(f"[gate][drift] SKIP — data not found at {data_path}")
-        return True  # non-blocking when data is unavailable in CI
+        print(f"[gate][drift] SKIP - data not found at {data_path}")
+        return True # non-blocking when data is unavailable in CI
 
     try:
         from evidently.report import Report
@@ -128,10 +128,10 @@ def gate_drift(data_path: str, threshold: float) -> bool:
         share = result.get("share_of_drifted_columns", 0.0)
         passed = share < threshold
         status = "PASS" if passed else "FAIL"
-        print(f"[gate][drift] share_drifted={share:.1%}  threshold={threshold:.1%}  {status}")
+        print(f"[gate][drift] share_drifted={share:.1%} threshold={threshold:.1%} {status}")
         return passed
     except ImportError:
-        print("[gate][drift] SKIP — evidently not installed")
+        print("[gate][drift] SKIP - evidently not installed")
         return True
 
 
@@ -177,7 +177,7 @@ def main():
 
     if all_passed:
         if args.dry_run:
-            print("[gate] All gates PASSED. Dry-run mode — skipping promotion.")
+            print("[gate] All gates PASSED. Dry-run mode - skipping promotion.")
         else:
             promote(client, args.model_name, model_version)
             summary["promoted"] = True
@@ -187,7 +187,7 @@ def main():
         sys.exit(0)
     else:
         failed = [k for k, v in results.items() if not v]
-        print(f"\n[gate] BLOCKED — failed gates: {failed}")
+        print(f"\n[gate] BLOCKED - failed gates: {failed}")
         with open("platform/registry/gate_result.json", "w") as f:
             json.dump(summary, f, indent=2)
         sys.exit(1)

@@ -3,16 +3,16 @@ Multi-Model Serving Router
 ============================
 A shared inference platform that serves any model registered in the
 MLflow Model Registry by name and version. Multiple teams can register
-their own models and serve them through this single gateway — the same
+their own models and serve them through this single gateway - the same
 pattern used by shared ML platforms at large research institutions.
 
 Endpoints:
-  GET  /models                          — list all registered models and their status
-  GET  /models/{model_name}             — versions and metadata for one model
-  POST /models/{model_name}/predict     — run inference with the Production version
-  POST /models/{model_name}/{version}/predict  — run inference with a specific version
-  GET  /health                          — platform health
-  GET  /metrics                         — Prometheus metrics (all models)
+  GET /models - list all registered models and their status
+  GET /models/{model_name} - versions and metadata for one model
+  POST /models/{model_name}/predict - run inference with the Production version
+  POST /models/{model_name}/{version}/predict - run inference with a specific version
+  GET /health - platform health
+  GET /metrics - Prometheus metrics (all models)
 
 Usage:
     # Start the platform (all services via Docker Compose)
@@ -60,7 +60,7 @@ app = FastAPI(
     title="ML Model Platform",
     description=(
         "Shared multi-model inference platform. Register models in the MLflow "
-        "Model Registry and serve them here — no server restart required."
+        "Model Registry and serve them here - no server restart required."
     ),
     version="1.0.0",
 )

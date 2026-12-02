@@ -34,7 +34,7 @@ def main():
             all_ep_ids.append(ep)
             obs, _, done, info = env.step(action)
         successes += info["success"]
-        # Only keep successful demonstrations — standard practice for BC data
+        # Only keep successful demonstrations - standard practice for BC data
         # collection; failed rollouts would teach the policy to imitate failure.
         if not info["success"]:
             keep_from = len(all_ep_ids) - 1

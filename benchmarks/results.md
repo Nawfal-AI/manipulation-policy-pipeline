@@ -1,10 +1,10 @@
 # Inference Benchmark Results
 
-**Device:** Kaggle Tesla T4 GPU  
-**Model:** BC Policy (obs\_dim=8, action\_dim=2, hidden\_dim=128)  
-**Run date:** 2026-11-08  
+**Device:** Kaggle Tesla T4 GPU 
+**Model:** BC Policy (obs\_dim=8, action\_dim=2, hidden\_dim=128) 
+**Run date:** 2026-11-08 
 
-> Reproduce: `python benchmarks/inference_benchmark.py --checkpoint checkpoints/bc_policy.pt`  
+> Reproduce: `python benchmarks/inference_benchmark.py --checkpoint checkpoints/bc_policy.pt` 
 > CPU results (MacBook M-series) also shown for comparison.
 
 ---
@@ -47,7 +47,7 @@
 | Mode | p50 latency (ms) | Throughput (samples/s) |
 |---|---|---|
 | baseline\_fp32 | 0.013 | 76,499 |
-| fp16 | — (not supported on CPU) | — |
+| fp16 | - (not supported on CPU) | - |
 | torch.compile | 0.022 | 44,857 |
 | **onnx\_runtime** | **0.004** | **225,406** |
 
@@ -56,7 +56,7 @@
 | Mode | p50 latency (ms) | Throughput (samples/s) |
 |---|---|---|
 | baseline\_fp32 | 0.055 | 4,544,380 |
-| fp16 | — (not supported on CPU) | — |
+| fp16 | - (not supported on CPU) | - |
 | torch.compile | 0.117 | 2,162,801 |
 | **onnx\_runtime** | **0.036** | **6,989,254** |
 
@@ -66,6 +66,6 @@
 
 - **ONNX Runtime is 11x faster than baseline at batch size 1 on GPU** (0.012ms vs 0.134ms)
 - **ONNX Runtime is 5x faster than baseline at batch size 32 on GPU** (0.028ms vs 0.141ms)
-- **FP16 gives a small latency improvement** (~4%) over fp32 at batch size 1 — GPU memory bandwidth is not the bottleneck for this small model
-- **torch.compile is slower than baseline** for this model size — compile overhead outweighs benefit for tiny MLPs; it benefits larger models more
-- **ONNX Runtime on CPU outperforms GPU baseline** for batch size 1 (0.004ms vs 0.134ms) — GPU kernel launch overhead dominates at small batch sizes
+- **FP16 gives a small latency improvement** (~4%) over fp32 at batch size 1 - GPU memory bandwidth is not the bottleneck for this small model
+- **torch.compile is slower than baseline** for this model size - compile overhead outweighs benefit for tiny MLPs; it benefits larger models more
+- **ONNX Runtime on CPU outperforms GPU baseline** for batch size 1 (0.004ms vs 0.134ms) - GPU kernel launch overhead dominates at small batch sizes

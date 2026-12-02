@@ -2,10 +2,10 @@
 GPU Inference Optimization Benchmark
 =====================================
 Compares three inference modes for the BC policy:
-  1. Baseline    — standard PyTorch float32
-  2. FP16        — half-precision (float16)
-  3. torch.compile — compiled graph (PyTorch 2.x)
-  4. ONNX Runtime — exported and run outside PyTorch
+  1. Baseline - standard PyTorch float32
+  2. FP16 - half-precision (float16)
+  3. torch.compile - compiled graph (PyTorch 2.x)
+  4. ONNX Runtime - exported and run outside PyTorch
 
 Run this on Kaggle (free T4 GPU) or locally on CPU (slower but works):
     python benchmarks/inference_benchmark.py --checkpoint checkpoints/bc_policy.pt
@@ -70,16 +70,16 @@ def benchmark_pytorch(model, batch, device, label="baseline"):
 def benchmark_fp16(model, batch, device):
     """FP16 half-precision inference."""
     if device == "cpu":
-        return {"mode": "fp16", "note": "FP16 not supported on CPU — skipped"}
+        return {"mode": "fp16", "note": "FP16 not supported on CPU - skipped"}
     model_fp16 = model.half()
     batch_fp16 = batch.to(device).half()
     result = benchmark_pytorch(model_fp16, batch_fp16, device, label="fp16")
-    model.float()  # restore
+    model.float() # restore
     return result
 
 
 def benchmark_compiled(model, batch, device):
-    """torch.compile — requires PyTorch 2.0+."""
+    """torch.compile - requires PyTorch 2.0+."""
     try:
         compiled = torch.compile(model, mode="reduce-overhead")
         result = benchmark_pytorch(compiled, batch, device, label="torch.compile")
@@ -94,11 +94,11 @@ def benchmark_onnx(model, batch, device, export_path="benchmarks/policy.onnx"):
         import onnx
         import onnxruntime as ort
     except ImportError:
-        return {"mode": "onnx", "note": "onnx/onnxruntime not installed — pip install onnx onnxruntime"}
+        return {"mode": "onnx", "note": "onnx/onnxruntime not installed - pip install onnx onnxruntime"}
 
-    # Export — model and dummy must both be on CPU for ONNX export
+    # Export - model and dummy must both be on CPU for ONNX export
     model_cpu = model.cpu()
-    dummy = torch.randn(1, 8)  # CPU tensor
+    dummy = torch.randn(1, 8) # CPU tensor
     torch.onnx.export(
         model_cpu, dummy, export_path,
         input_names=["observation"],
@@ -106,8 +106,8 @@ def benchmark_onnx(model, batch, device, export_path="benchmarks/policy.onnx"):
         dynamic_axes={"observation": {0: "batch_size"}, "action": {0: "batch_size"}},
         opset_version=17,
     )
-    model.to(device)  # move back to GPU after export
-    print(f"  ONNX model exported → {export_path}  ({os.path.getsize(export_path)/1024:.1f} KB)")
+    model.to(device) # move back to GPU after export
+    print(f" ONNX model exported → {export_path} ({os.path.getsize(export_path)/1024:.1f} KB)")
 
     # Benchmark
     providers = ["CUDAExecutionProvider", "CPUExecutionProvider"] if device == "cuda" else ["CPUExecutionProvider"]
@@ -145,15 +145,15 @@ def save_results(all_results: dict, output_dir: str = "benchmarks"):
     md_path = os.path.join(output_dir, "results.md")
     with open(md_path, "w") as f:
         f.write("# Inference Benchmark Results\n\n")
-        f.write(f"Device: {all_results['device']}  \n")
-        f.write(f"Model: BC Policy (obs_dim=8, action_dim=2)  \n\n")
+        f.write(f"Device: {all_results['device']} \n")
+        f.write(f"Model: BC Policy (obs_dim=8, action_dim=2) \n\n")
         for batch_size, runs in all_results["benchmarks"].items():
             f.write(f"## Batch size = {batch_size}\n\n")
             f.write("| Mode | p50 latency (ms) | p95 latency (ms) | Throughput (samples/s) |\n")
             f.write("|---|---|---|---|\n")
             for r in runs:
                 if "note" in r:
-                    f.write(f"| {r['mode']} | — | — | {r.get('note','')} |\n")
+                    f.write(f"| {r['mode']} | - | - | {r.get('note','')} |\n")
                 else:
                     f.write(f"| {r['mode']} | {r['p50_ms']:.3f} | {r['p95_ms']:.3f} | {r['throughput_per_sec']:,} |\n")
             f.write("\n")
@@ -169,7 +169,7 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Device: {device}")
     if device == "cuda":
-        print(f"GPU   : {torch.cuda.get_device_name(0)}")
+        print(f"GPU : {torch.cuda.get_device_name(0)}")
 
     model = load_model(args.checkpoint, device)
 
@@ -180,24 +180,24 @@ def main():
         batch = torch.randn(batch_size, 8)
         runs = []
 
-        print("  [1/4] Baseline float32...")
+        print(" [1/4] Baseline float32...")
         runs.append(benchmark_pytorch(model, batch.clone(), device, label="baseline_fp32"))
 
-        print("  [2/4] FP16...")
+        print(" [2/4] FP16...")
         runs.append(benchmark_fp16(model, batch.clone(), device))
 
-        print("  [3/4] torch.compile...")
+        print(" [3/4] torch.compile...")
         runs.append(benchmark_compiled(model, batch.clone(), device))
 
-        print("  [4/4] ONNX Runtime...")
+        print(" [4/4] ONNX Runtime...")
         runs.append(benchmark_onnx(model, batch.clone().cpu(), device))
 
         all_results["benchmarks"][str(batch_size)] = runs
         for r in runs:
             if "p50_ms" in r:
-                print(f"    {r['mode']:<20} p50={r['p50_ms']:.3f}ms  throughput={r['throughput_per_sec']:,}/s")
+                print(f" {r['mode']:<20} p50={r['p50_ms']:.3f}ms throughput={r['throughput_per_sec']:,}/s")
             else:
-                print(f"    {r['mode']:<20} {r.get('note','')}")
+                print(f" {r['mode']:<20} {r.get('note','')}")
 
     save_results(all_results)
     print("\nDone. Commit benchmarks/results.md and benchmarks/results.json to GitHub.")

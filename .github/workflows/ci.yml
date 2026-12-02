@@ -1,6 +1,6 @@
 name: CI
 
-# Single unified pipeline — replaces the original ci.yml
+# Single unified pipeline - replaces the original ci.yml
 # Stages: test → hetero benchmark → promotion gate → Docker build/push
 
 on:
@@ -66,14 +66,14 @@ jobs:
           git diff --cached --quiet || git commit -m "ci: update hetero benchmark results [skip ci]"
           git push || true
 
-  # ── 3. Promotion gate — syntax validation ───────────────────────────────
+  # ── 3. Promotion gate - syntax validation ───────────────────────────────
   # The full gate (accuracy + latency + drift checks against a live MLflow
   # registry) requires a persistent MLflow server and a registered model.
   # That is not available in ephemeral GitHub-hosted runners, so CI validates
   # only that the gate script is importable and its CLI parses correctly.
   # Run the full gate locally:
-  #   python platform/registry/promotion_gate.py \
-  #     --model-name manipulation-policy-prod --data data/demos.npz
+  # python platform/registry/promotion_gate.py \
+  # --model-name manipulation-policy-prod --data data/demos.npz
   promotion-gate:
     name: Promotion gate (syntax validation)
     runs-on: ubuntu-latest

@@ -1,8 +1,8 @@
-# Default values — override with --set or a team-specific values file.
+# Default values - override with --set or a team-specific values file.
 # Example (team override):
-#   helm install atlas-policy ./k8s/helm/manipulation-policy \
-#     --namespace atlas-team \
-#     --values k8s/helm/atlas-values.yaml
+# helm install atlas-policy ./k8s/helm/manipulation-policy \
+# --namespace atlas-team \
+# --values k8s/helm/atlas-values.yaml
 
 replicaCount: 2
 
@@ -25,8 +25,8 @@ resources:
     memory: "1Gi"
   # GPU: uncomment to request a GPU slice on nodes with nvidia.com/gpu allocatable
   # gpu:
-  #   limits:
-  #     nvidia.com/gpu: "1"
+  # limits:
+  # nvidia.com/gpu: "1"
 
 autoscaling:
   enabled: true

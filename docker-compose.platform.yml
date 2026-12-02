@@ -1,22 +1,22 @@
 version: "3.8"
 
-# ML Platform — full stack with multi-model router
+# ML Platform - full stack with multi-model router
 #
 # Services:
-#   platform    — multi-model FastAPI router (platform/serving/model_router.py)
-#   mlflow      — experiment tracking + model registry
-#   prometheus  — metrics scraping
-#   grafana     — multi-model dashboard (auto-provisioned)
+# platform - multi-model FastAPI router (platform/serving/model_router.py)
+# mlflow - experiment tracking + model registry
+# prometheus - metrics scraping
+# grafana - multi-model dashboard (auto-provisioned)
 #
 # Usage:
-#   docker compose -f docker-compose.platform.yml up --build
+# docker compose -f docker-compose.platform.yml up --build
 #
 # Then:
-#   Platform API  : http://localhost:8001/docs
-#   Model list    : http://localhost:8001/models
-#   MLflow UI     : http://localhost:5000
-#   Prometheus    : http://localhost:9090
-#   Grafana       : http://localhost:3000  (admin / admin)
+# Platform API : http://localhost:8001/docs
+# Model list : http://localhost:8001/models
+# MLflow UI : http://localhost:5000
+# Prometheus : http://localhost:9090
+# Grafana : http://localhost:3000 (admin / admin)
 
 services:
 

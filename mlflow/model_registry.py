@@ -1,5 +1,5 @@
 """
-Model Registry helper — promote the best Staging model to Production.
+Model Registry helper - promote the best Staging model to Production.
 
 Usage:
     # List all registered versions
@@ -42,9 +42,9 @@ def promote_latest_staging(client: MlflowClient):
         name=MODEL_NAME,
         version=latest.version,
         stage="Production",
-        archive_existing_versions=True,  # archive old Production versions
+        archive_existing_versions=True, # archive old Production versions
     )
-    print(f"Promoted version {latest.version} → Production  (run_id={latest.run_id})")
+    print(f"Promoted version {latest.version} → Production (run_id={latest.run_id})")
 
 
 def promote_best(client: MlflowClient):
@@ -62,12 +62,12 @@ def promote_best(client: MlflowClient):
         try:
             run = client.get_run(mv.run_id)
             loss = run.data.metrics.get("final_loss", float("inf"))
-            print(f"  version={mv.version}  final_loss={loss:.5f}")
+            print(f" version={mv.version} final_loss={loss:.5f}")
             if loss < best_loss:
                 best_loss = loss
                 best_version = mv
         except Exception as e:
-            print(f"  version={mv.version}  could not fetch metrics: {e}")
+            print(f" version={mv.version} could not fetch metrics: {e}")
 
     if best_version:
         client.transition_model_version_stage(

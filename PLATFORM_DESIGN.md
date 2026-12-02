@@ -1,8 +1,8 @@
-# Platform Design — Extending to a Shared Multi-Tenant ML Platform
+# Platform Design - Extending to a Shared Multi-Tenant ML Platform
 
 This document describes how `manipulation-policy-pipeline` would be extended
 from a single-model service into a **shared ML platform** serving multiple
-teams, models, and user communities — the kind of platform CERN's IT-CD group
+teams, models, and user communities - the kind of platform CERN's IT-CD group
 operates across experiments and campus services.
 
 The current repo already implements the single-model case end-to-end
@@ -37,7 +37,7 @@ spec:
   hard:
     requests.cpu: "8"
     requests.memory: 16Gi
-    limits.nvidia.com/gpu: "2"      # GPU quota per team
+    limits.nvidia.com/gpu: "2" # GPU quota per team
     pods: "20"
 ```
 
@@ -57,14 +57,14 @@ pre-empt lower-priority batch training jobs.
 apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
 metadata:
-  name: inference-high         # live serving — never pre-empted
+  name: inference-high # live serving - never pre-empted
 value: 1000
 globalDefault: false
 ---
 apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
 metadata:
-  name: training-batch         # background training — pre-emptible
+  name: training-batch # background training - pre-emptible
 value: 100
 globalDefault: true
 ```
@@ -84,12 +84,12 @@ Team A cannot promote Team B's models to Production.
 ```
 MLflow
 ├── experiments/
-│   ├── atlas/manipulation-policy      ← Team A's runs
-│   ├── cms/trigger-classifier         ← Team B's runs
-│   └── campus/anomaly-detector        ← Campus services
+│ ├── atlas/manipulation-policy ← Team A's runs
+│ ├── cms/trigger-classifier ← Team B's runs
+│ └── campus/anomaly-detector ← Campus services
 └── registry/
-    ├── atlas-models/                  ← Team A can promote here
-    └── cms-models/                    ← Team B can promote here
+    ├── atlas-models/ ← Team A can promote here
+    └── cms-models/ ← Team B can promote here
 ```
 
 Implementation: MLflow's permission plugin (or a thin proxy) checks the
@@ -122,7 +122,7 @@ scrape_configs:
 ```
 
 This replaces the static `targets: ["policy-server:8000"]` in the current
-`monitoring/prometheus.yml` with Kubernetes service discovery — no config
+`monitoring/prometheus.yml` with Kubernetes service discovery - no config
 change needed when a new team deploys their model server.
 
 ---
@@ -141,7 +141,7 @@ metadata:
   name: drift-monitor-policy-server
   namespace: atlas-team
 spec:
-  schedule: "0 * * * *"           # hourly
+  schedule: "0 * * * *" # hourly
   jobTemplate:
     spec:
       template:
@@ -171,7 +171,7 @@ A new experiment team onboards in four steps:
 
 ```
 1. kubectl create namespace <team>
-   kubectl apply -f k8s/namespaces/<team>.yaml   # quota + RBAC
+   kubectl apply -f k8s/namespaces/<team>.yaml # quota + RBAC
 
 2. helm install <team>-policy k8s/helm/manipulation-policy \
      --namespace <team> \
@@ -191,21 +191,21 @@ A new team is fully isolated, observable, and CI/CD-wired in under an hour.
 
 ## What is not in this document
 
-- Authentication / SSO (CERN uses CERN SSO via OIDC — this would sit in
+- Authentication / SSO (CERN uses CERN SSO via OIDC - this would sit in
   front of the FastAPI server as an Istio AuthorizationPolicy or an NGINX
   ingress with oauth2-proxy)
 - FPGA/accelerator scheduling (requires the Device Plugin for the specific
   FPGA vendor; the priority-class design above still applies)
 - Long-term metric storage (Thanos or Cortex for multi-cluster Prometheus
-  federation — out of scope for a single-cluster demo)
+  federation - out of scope for a single-cluster demo)
 
 ---
 
 ## Why this matters for CERN specifically
 
 CERN's ML platform serves ATLAS, CMS, LHCb, and campus services simultaneously
-from shared infrastructure. The design decisions above — namespace isolation,
+from shared infrastructure. The design decisions above - namespace isolation,
 GPU quotas, service-discovery-based scraping, and CronJob-based drift
-monitoring — are the standard Kubernetes patterns for that workload. This
+monitoring - are the standard Kubernetes patterns for that workload. This
 document records them explicitly so the design can be reviewed and critiqued,
 rather than assumed.

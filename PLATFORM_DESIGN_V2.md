@@ -1,4 +1,4 @@
-# ML Platform — Design Document v2
+# ML Platform - Design Document v2
 
 This document covers the four platform components added in v2, which extend
 the single-model serving stack into a **shared multi-tenant ML platform**.
@@ -12,17 +12,17 @@ independent experiment teams.
 
 ```
 Training (any team)
-  └── mlflow_tracking.py  →  MLflow Experiment + Run
-        └── model_registry.py  →  Staging version in Model Registry
+  └── mlflow_tracking.py → MLflow Experiment + Run
+        └── model_registry.py → Staging version in Model Registry
               └── platform/registry/promotion_gate.py
-                    ├── Gate 1: accuracy    (final_loss <= threshold)
-                    ├── Gate 2: latency     (p95 <= budget_ms)
-                    └── Gate 3: drift       (Evidently, share_drifted < threshold)
+                    ├── Gate 1: accuracy (final_loss <= threshold)
+                    ├── Gate 2: latency (p95 <= budget_ms)
+                    └── Gate 3: drift (Evidently, share_drifted < threshold)
                           └── [all pass] → Production version
                                 └── platform/serving/model_router.py
-                                      ├── GET  /models              (all registered models)
-                                      ├── GET  /models/{name}       (versions + stages)
-                                      ├── POST /models/{name}/predict          (Production)
+                                      ├── GET /models (all registered models)
+                                      ├── GET /models/{name} (versions + stages)
+                                      ├── POST /models/{name}/predict (Production)
                                       └── POST /models/{name}/{version}/predict (specific)
                                             └── Prometheus metrics (per model_name, version)
                                                   └── Grafana: platform_dashboard.json
@@ -31,9 +31,9 @@ Training (any team)
 Benchmarking (CI on every push)
   └── benchmarks/hetero/hetero_benchmark.py
         ├── Target 1: CPU float32
-        ├── Target 2: GPU FP16   (skipped gracefully without CUDA)
+        ├── Target 2: GPU FP16 (skipped gracefully without CUDA)
         └── Target 3: ONNX Runtime (CPU + CUDA execution providers)
-              └── results.md + results.json  (committed back to repo)
+              └── results.md + results.json (committed back to repo)
 ```
 
 ---
@@ -78,7 +78,7 @@ python platform/registry/promotion_gate.py \
 **File:** `platform/serving/model_router.py`
 
 Replaces the single-model `serve.py` with a shared inference platform that
-can serve any registered model by name and version — no server restart or
+can serve any registered model by name and version - no server restart or
 redeployment required when a new model is registered.
 
 **Key design decisions:**
@@ -157,7 +157,7 @@ python benchmarks/hetero/hetero_benchmark.py \
 **File:** `monitoring/grafana/platform_dashboard.json`
 
 A Grafana dashboard that shows all registered models side by side. It is
-auto-provisioned when the Docker Compose stack starts — no manual import step.
+auto-provisioned when the Docker Compose stack starts - no manual import step.
 
 **Panels:**
 - Platform-level: total throughput (req/s), error rate, number of active models
@@ -178,15 +178,15 @@ A unified four-stage pipeline on every push to main:
 ```
 push to main
   │
-  ├── 1. test                  — pytest unit tests
+  ├── 1. test - pytest unit tests
   │
-  ├── 2. benchmark             — hetero_benchmark.py (CPU in CI; GPU on self-hosted runner)
-  │         └── commits benchmarks/hetero/results.md + results.json back to repo
+  ├── 2. benchmark - hetero_benchmark.py (CPU in CI; GPU on self-hosted runner)
+  │ └── commits benchmarks/hetero/results.md + results.json back to repo
   │
-  ├── 3. promotion-gate        — syntax validation only in CI (see note below)
-  │         └── uploads gate_result.json as CI artifact
+  ├── 3. promotion-gate - syntax validation only in CI (see note below)
+  │ └── uploads gate_result.json as CI artifact
   │
-  └── 4. build-and-push        — Docker images to GHCR (platform-server + policy-server)
+  └── 4. build-and-push - Docker images to GHCR (platform-server + policy-server)
 ```
 
 **Note on the promotion gate in CI:** The full gate (accuracy + latency + drift)
@@ -230,7 +230,7 @@ python benchmarks/hetero/hetero_benchmark.py \
     --checkpoint checkpoints/bc_policy.pt
 
 # 7. Open dashboards
-# Grafana:   http://localhost:3000  (ML Platform dashboard auto-loaded)
-# MLflow:    http://localhost:5000
-# Platform:  http://localhost:8001/docs
+# Grafana: http://localhost:3000 (ML Platform dashboard auto-loaded)
+# MLflow: http://localhost:5000
+# Platform: http://localhost:8001/docs
 ```

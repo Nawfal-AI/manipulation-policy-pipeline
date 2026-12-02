@@ -2,9 +2,9 @@
 Heterogeneous Inference Benchmark Harness
 ==========================================
 Benchmarks a registered model across three compute targets:
-  1. CPU        — baseline float32
-  2. GPU FP16   — half-precision on CUDA (skipped gracefully if no GPU)
-  3. ONNX RT    — ONNX Runtime CPU and CUDA execution providers
+  1. CPU - baseline float32
+  2. GPU FP16 - half-precision on CUDA (skipped gracefully if no GPU)
+  3. ONNX RT - ONNX Runtime CPU and CUDA execution providers
 
 This directly maps to the CERN requirement:
   "Identify, prototype and benchmark AI use cases across heterogeneous
@@ -130,7 +130,7 @@ def benchmark_gpu_fp16(model, batch_size: int) -> dict:
     model_gpu = model.cuda().half()
     batch = torch.randn(batch_size, 8)
     result = _time_pytorch(model_gpu, batch.half(), device, "gpu_fp16")
-    model.cpu().float()  # restore
+    model.cpu().float() # restore
     return result
 
 
@@ -165,7 +165,7 @@ def benchmark_onnx(model, batch_size: int, export_path: str) -> dict:
         )
     except Exception as e:
         reason = type(e).__name__ + ": " + str(e).splitlines()[0][:120]
-        print(f"  [onnx export failed] {reason}")
+        print(f" [onnx export failed] {reason}")
         return {
             "target": "onnx_runtime",
             "batch_size": batch_size,
@@ -202,8 +202,8 @@ def _write_markdown(all_results: list, device_info: dict, output_dir: str) -> st
     md_lines = [
         "# Heterogeneous Inference Benchmark",
         "",
-        f"**CPU:** {device_info.get('cpu', 'unknown')}  ",
-        f"**GPU:** {gpu_name}  ",
+        f"**CPU:** {device_info.get('cpu', 'unknown')} ",
+        f"**GPU:** {gpu_name} ",
         "",
         "Targets: CPU float32 | GPU FP16 | ONNX Runtime",
         "",
@@ -220,7 +220,7 @@ def _write_markdown(all_results: list, device_info: dict, output_dir: str) -> st
             if r["batch_size"] != bs:
                 continue
             if "skipped" in r:
-                md_lines.append(f"| {r['target']} | — | — | — | {r['skipped']} |")
+                md_lines.append(f"| {r['target']} | - | - | - | {r['skipped']} |")
             else:
                 md_lines.append(
                     f"| {r['target']} | {r['p50_ms']} | {r['p95_ms']} | {r['p99_ms']} | {r['throughput_per_sec']:,} |"
@@ -281,32 +281,32 @@ def main():
     for bs in BATCH_SIZES:
         print(f"\n── Batch size {bs} ──")
 
-        print("  [1/3] CPU float32 ...")
+        print(" [1/3] CPU float32 ...")
         r = benchmark_cpu(model, bs)
         all_results.append(r)
         if "skipped" not in r:
-            print(f"       p50={r['p50_ms']}ms  p95={r['p95_ms']}ms  throughput={r['throughput_per_sec']:,}/s")
+            print(f" p50={r['p50_ms']}ms p95={r['p95_ms']}ms throughput={r['throughput_per_sec']:,}/s")
 
-        print("  [2/3] GPU FP16 ...")
+        print(" [2/3] GPU FP16 ...")
         r = benchmark_gpu_fp16(model, bs)
         all_results.append(r)
         if "skipped" not in r:
-            print(f"       p50={r['p50_ms']}ms  p95={r['p95_ms']}ms  throughput={r['throughput_per_sec']:,}/s")
+            print(f" p50={r['p50_ms']}ms p95={r['p95_ms']}ms throughput={r['throughput_per_sec']:,}/s")
         else:
-            print(f"       skipped: {r['skipped']}")
+            print(f" skipped: {r['skipped']}")
 
-        print("  [3/3] ONNX Runtime ...")
+        print(" [3/3] ONNX Runtime ...")
         r = benchmark_onnx(model, bs, onnx_export_path)
         all_results.append(r)
         if "skipped" not in r:
-            print(f"       p50={r['p50_ms']}ms  p95={r['p95_ms']}ms  throughput={r['throughput_per_sec']:,}/s")
+            print(f" p50={r['p50_ms']}ms p95={r['p95_ms']}ms throughput={r['throughput_per_sec']:,}/s")
         else:
-            print(f"       skipped: {r['skipped']}")
+            print(f" skipped: {r['skipped']}")
 
     md_path = _write_markdown(all_results, device_info, OUTPUT_DIR)
     json_path = _write_json(all_results, device_info, OUTPUT_DIR)
     print(f"\n[hetero] Results → {md_path}")
-    print(f"[hetero] JSON    → {json_path}")
+    print(f"[hetero] JSON → {json_path}")
     print("[hetero] Commit both files to GitHub to persist the benchmark history.")
 
     if args.ci:
