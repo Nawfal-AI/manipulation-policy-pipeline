@@ -47,7 +47,7 @@ Training (any team)
 Kubernetes (k8s/helm/manipulation-policy): one release per team namespace
   Deployment + HPA + PDB + Service, ResourceQuota/LimitRange, NetworkPolicy, optional GPU scheduling
 
-CI (.github/workflows/ci.yml): lint → tests → gate e2e → helm validate → benchmark → build, scan, push
+CI (.github/workflows/ci.yml): lint → tests → gate e2e → helm validate → benchmark → build, push
 ```
 
 ---
