@@ -141,7 +141,7 @@ jobs:
       - name: Lowercase image name
         run: echo "IMAGE_NAME=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
       - name: Build policy server (local, for scanning)
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: Dockerfile
@@ -155,7 +155,7 @@ jobs:
           ignore-unfixed: true
           exit-code: "0"
       - name: Push platform server
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: Dockerfile.platform
@@ -164,7 +164,7 @@ jobs:
             ghcr.io/${{ env.IMAGE_NAME }}/platform-server:latest
             ghcr.io/${{ env.IMAGE_NAME }}/platform-server:${{ github.sha }}
       - name: Push policy server
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: Dockerfile
