@@ -14,6 +14,6 @@ evidently==0.4.30
 # pandas pinned for evidently compatibility
 pandas>=2.0.0,<3.0.0
 # ONNX - inference optimization
-onnx>=1.16.0
+onnx>=1.23.2
 onnxruntime>=1.18.0
 onnxscript
