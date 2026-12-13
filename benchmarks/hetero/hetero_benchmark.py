@@ -6,9 +6,9 @@ Benchmarks a registered model across three compute targets:
   2. GPU FP16 - half-precision on CUDA (skipped gracefully if no GPU)
   3. ONNX RT - ONNX Runtime CPU and CUDA execution providers
 
-This directly maps to the CERN requirement:
-  "Identify, prototype and benchmark AI use cases across heterogeneous
-   computing infrastructures."
+Rows: CPU fp32, GPU fp16, ONNX Runtime on CPU / CUDA / TensorRT execution
+providers (whichever are installed) and ONNX Runtime CPU with INT8 dynamic
+quantisation. Hardware and library versions are recorded in the results.
 
 The harness runs from CI (GitHub Actions) on every push to main,
 commits the results as benchmarks/hetero/results.md, and fails the
@@ -134,65 +134,80 @@ def benchmark_gpu_fp16(model, batch_size: int) -> dict:
     return result
 
 
-def benchmark_onnx(model, batch_size: int, export_path: str) -> dict:
-    """Target 3: ONNX Runtime (CPU + CUDA execution providers)."""
-    try:
-        import onnx
-        import onnxruntime as ort
-    except ImportError:
-        return {
-            "target": "onnx_runtime",
-            "batch_size": batch_size,
-            "skipped": "pip install onnx onnxruntime",
-        }
-
+def _export_onnx(model, export_path: str):
     model_cpu = model.cpu().float()
-    dummy = torch.randn(1, 8)
     os.makedirs(os.path.dirname(export_path), exist_ok=True)
-
-    # torch.onnx.export requires onnxscript in torch>=2.0.
-    # Catch any export failure gracefully so a missing optional
-    # dependency does not fail the whole benchmark run.
-    try:
-        torch.onnx.export(
-            model_cpu,
-            dummy,
-            export_path,
-            input_names=["observation"],
-            output_names=["action"],
-            dynamic_axes={"observation": {0: "batch_size"}, "action": {0: "batch_size"}},
-            opset_version=17,
-        )
-    except Exception as e:
-        reason = type(e).__name__ + ": " + str(e).splitlines()[0][:120]
-        print(f" [onnx export failed] {reason}")
-        return {
-            "target": "onnx_runtime",
-            "batch_size": batch_size,
-            "skipped": f"export failed: {reason}",
-        }
-
-    providers = (
-        ["CUDAExecutionProvider", "CPUExecutionProvider"]
-        if torch.cuda.is_available()
-        else ["CPUExecutionProvider"]
+    kwargs = dict(
+        input_names=["observation"], output_names=["action"],
+        dynamic_axes={"observation": {0: "batch_size"}, "action": {0: "batch_size"}},
+        opset_version=17,
     )
-    sess = ort.InferenceSession(export_path, providers=providers)
-    input_name = sess.get_inputs()[0].name
-    batch_np = np.random.randn(batch_size, 8).astype(np.float32)
+    try:  # the TorchScript exporter yields a plain graph that ORT's quantiser accepts
+        torch.onnx.export(model_cpu, torch.randn(1, 8), export_path, dynamo=False, **kwargs)
+    except Exception:  # flag missing / exporter removed in newer torch: use the default exporter
+        torch.onnx.export(model_cpu, torch.randn(1, 8), export_path, **kwargs)
 
+
+def _time_ort(sess, label: str, batch_size: int, providers) -> dict:
+    name = sess.get_inputs()[0].name
+    x = np.random.randn(batch_size, 8).astype(np.float32)
     for _ in range(WARMUP):
-        sess.run(None, {input_name: batch_np})
-    latencies = []
+        sess.run(None, {name: x})
+    lat = []
     for _ in range(RUNS):
         t0 = time.perf_counter()
-        sess.run(None, {input_name: batch_np})
-        latencies.append((time.perf_counter() - t0) * 1000)
+        sess.run(None, {name: x})
+        lat.append((time.perf_counter() - t0) * 1000)
+    r = _stats(label, batch_size, lat)
+    r["execution_providers"] = list(providers)
+    return r
 
-    result = _stats("onnx_runtime", batch_size, latencies)
-    result["model_size_kb"] = os.path.getsize(export_path) // 1024
-    result["execution_providers"] = providers
-    return result
+
+def benchmark_onnx(model, batch_size: int, export_path: str) -> list:
+    """ONNX Runtime targets: CPU, CUDA EP, TensorRT EP (fp16), CPU INT8. Missing ones are reported as skipped."""
+    try:
+        import onnxruntime as ort
+    except ImportError:
+        return [{"target": "onnx_cpu", "batch_size": batch_size, "skipped": "pip install onnx onnxruntime"}]
+    try:
+        _export_onnx(model, export_path)
+    except Exception as e:  # e.g. onnxscript missing
+        reason = type(e).__name__ + ": " + str(e).splitlines()[0][:120]
+        print(f" [onnx export failed] {reason}")
+        return [{"target": "onnx_cpu", "batch_size": batch_size, "skipped": f"export failed: {reason}"}]
+
+    avail = ort.get_available_providers()
+    out = []
+    cpu = ["CPUExecutionProvider"]
+    r = _time_ort(ort.InferenceSession(export_path, providers=cpu), "onnx_cpu", batch_size, cpu)
+    r["model_size_kb"] = os.path.getsize(export_path) // 1024
+    out.append(r)
+
+    # INT8 dynamic quantisation (weights int8, activations quantised at runtime)
+    try:
+        from onnxruntime.quantization import QuantType, quantize_dynamic
+
+        q_path = export_path.replace(".onnx", "_int8.onnx")
+        quantize_dynamic(export_path, q_path, weight_type=QuantType.QInt8)
+        r = _time_ort(ort.InferenceSession(q_path, providers=cpu), "onnx_cpu_int8", batch_size, cpu)
+        r["model_size_kb"] = os.path.getsize(q_path) // 1024
+        out.append(r)
+    except Exception as e:
+        out.append({"target": "onnx_cpu_int8", "batch_size": batch_size, "skipped": f"{type(e).__name__}"})
+
+    if "CUDAExecutionProvider" in avail:
+        prov = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+        out.append(_time_ort(ort.InferenceSession(export_path, providers=prov), "onnx_cuda", batch_size, prov))
+    else:
+        out.append({"target": "onnx_cuda", "batch_size": batch_size, "skipped": "CUDAExecutionProvider not available"})
+
+    if "TensorrtExecutionProvider" in avail:
+        prov = [("TensorrtExecutionProvider", {"trt_fp16_enable": True}), "CUDAExecutionProvider", "CPUExecutionProvider"]
+        sess = ort.InferenceSession(export_path, providers=prov)
+        out.append(_time_ort(sess, "onnx_tensorrt_fp16", batch_size, sess.get_providers()))
+    else:
+        out.append({"target": "onnx_tensorrt_fp16", "batch_size": batch_size, "skipped": "TensorrtExecutionProvider not available"})
+    return out
 
 
 # ── Output formatting ──────────────────────────────────────────────────────────
@@ -202,10 +217,13 @@ def _write_markdown(all_results: list, device_info: dict, output_dir: str) -> st
     md_lines = [
         "# Heterogeneous Inference Benchmark",
         "",
-        f"**CPU:** {device_info.get('cpu', 'unknown')} ",
-        f"**GPU:** {gpu_name} ",
-        "",
-        "Targets: CPU float32 | GPU FP16 | ONNX Runtime",
+        f"- **CPU:** {device_info.get('cpu', 'unknown')} ({device_info.get('cpu_count')} logical cores)",
+        f"- **GPU:** {gpu_name}",
+        f"- **Software:** torch {device_info.get('torch')}, onnxruntime {device_info.get('onnxruntime')}, "
+        f"providers {device_info.get('ort_providers')}",
+        f"- **Method:** {WARMUP} warm-up iterations, {RUNS} timed iterations per cell, CUDA synchronised, "
+        "model = BC policy (8 -> 128 -> 128 -> 2)",
+        "- Skipped rows mean the hardware / execution provider was not present on this machine.",
         "",
     ]
 
@@ -240,6 +258,26 @@ def _write_json(all_results: list, device_info: dict, output_dir: str) -> str:
     return path
 
 
+def _device_info(device: str, gpu_name: str) -> dict:
+    import platform as _platform
+
+    cpu = _platform.processor() or _platform.machine()
+    try:  # /proc/cpuinfo gives the real model name on Linux
+        with open("/proc/cpuinfo") as f:
+            cpu = next(l.split(":", 1)[1].strip() for l in f if l.startswith("model name"))
+    except Exception:
+        pass
+    info = {"cpu": cpu, "cpu_count": os.cpu_count(), "gpu_name": gpu_name, "device": device, "torch": torch.__version__}
+    try:
+        import onnxruntime as ort
+
+        info["onnxruntime"] = ort.__version__
+        info["ort_providers"] = ort.get_available_providers()
+    except ImportError:
+        pass
+    return info
+
+
 # ── Main ───────────────────────────────────────────────────────────────────────
 
 def main():
@@ -262,8 +300,7 @@ def main():
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none"
-    import platform as _platform
-    device_info = {"cpu": _platform.processor(), "gpu_name": gpu_name, "device": device}
+    device_info = _device_info(device, gpu_name)
 
     print(f"[hetero] CPU: {device_info['cpu']}")
     print(f"[hetero] GPU: {gpu_name}")
@@ -296,12 +333,12 @@ def main():
             print(f" skipped: {r['skipped']}")
 
         print(" [3/3] ONNX Runtime ...")
-        r = benchmark_onnx(model, bs, onnx_export_path)
-        all_results.append(r)
-        if "skipped" not in r:
-            print(f" p50={r['p50_ms']}ms p95={r['p95_ms']}ms throughput={r['throughput_per_sec']:,}/s")
-        else:
-            print(f" skipped: {r['skipped']}")
+        for r in benchmark_onnx(model, bs, onnx_export_path):
+            all_results.append(r)
+            if "skipped" not in r:
+                print(f" {r['target']}: p50={r['p50_ms']}ms p95={r['p95_ms']}ms throughput={r['throughput_per_sec']:,}/s")
+            else:
+                print(f" {r['target']} skipped: {r['skipped']}")
 
     md_path = _write_markdown(all_results, device_info, OUTPUT_DIR)
     json_path = _write_json(all_results, device_info, OUTPUT_DIR)

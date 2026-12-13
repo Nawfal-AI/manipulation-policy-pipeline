@@ -1,0 +1,10 @@
+Release {{ .Release.Name }} installed in namespace {{ .Release.Namespace }} (team: {{ .Values.team | default .Release.Namespace }}).
+
+  kubectl -n {{ .Release.Namespace }} get deploy,hpa,pods -l app={{ include "mp.fullname" . }}
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "mp.fullname" . }} 8000:{{ .Values.service.port }}
+  curl -s localhost:8000/ready
+
+{{- if eq .Values.checkpoint.source "none" }}
+
+WARNING: checkpoint.source=none - pods will stay NotReady (503 on /ready) until a checkpoint is mounted.
+{{- end }}

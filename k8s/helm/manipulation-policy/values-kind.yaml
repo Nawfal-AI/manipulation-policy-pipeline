@@ -1,0 +1,23 @@
+# Local / CI cluster (kind). Image is loaded into the node with `kind load docker-image`.
+image:
+  repository: policy-server
+  tag: e2e
+  pullPolicy: Never
+resources:
+  requests: {cpu: "100m", memory: "256Mi"}
+  limits:   {cpu: "500m", memory: "512Mi"}
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 50
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{type: Pods, value: 2, periodSeconds: 15}]
+    scaleDown:
+      stabilizationWindowSeconds: 60
+checkpoint:
+  source: configMap
+  configMapName: policy-checkpoint
+topologySpread:
+  enabled: false

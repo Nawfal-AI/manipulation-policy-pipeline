@@ -1,0 +1,43 @@
+name: Kubernetes e2e (kind)
+
+# Deploys two tenants into a throw-away kind cluster, drives load until the HPA scales out,
+# performs a rolling update + rollback + pod kill, and uploads everything it observed.
+# Run it manually (Actions -> Kubernetes e2e -> Run workflow) or weekly.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  k8s-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - uses: azure/setup-helm@v4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: e2e
+          config: k8s/kind/kind-config.yaml
+      - name: Run end-to-end scenario
+        run: bash scripts/k8s_e2e.sh
+      - name: Collect cluster state on failure
+        if: failure()
+        run: |
+          mkdir -p evidence/k8s
+          kubectl get pods -A -o wide > evidence/k8s/pods_all.txt || true
+          kubectl -n team-robotics describe pods > evidence/k8s/describe_pods.txt || true
+          kubectl -n team-robotics logs -l app=robotics-policy-server --tail=200 > evidence/k8s/logs.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k8s-e2e-evidence
+          path: evidence/k8s/

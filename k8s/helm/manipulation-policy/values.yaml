@@ -1,10 +1,13 @@
-# Default values - override with --set or a team-specific values file.
-# Example (team override):
-# helm install atlas-policy ./k8s/helm/manipulation-policy \
-# --namespace atlas-team \
-# --values k8s/helm/atlas-values.yaml
+# Defaults for one team's policy-server deployment. Override per team with a values file:
+#
+#   helm install vision ./k8s/helm/manipulation-policy -n team-vision --create-namespace \
+#     -f k8s/helm/manipulation-policy/values-team-vision.yaml
+#
+# Provided overlays: values-team-vision.yaml, values-team-robotics.yaml (two isolated tenants),
+# values-gpu.yaml (GPU node scheduling), values-kind.yaml (local / CI cluster).
 
-replicaCount: 2
+team: ""            # label only; defaults to the release namespace
+replicaCount: 2     # ignored while autoscaling.enabled is true (the HPA owns replicas)
 
 image:
   repository: ghcr.io/nawfal-ai/manipulation-policy-pipeline/policy-server
@@ -14,7 +17,7 @@ image:
 service:
   type: ClusterIP
   port: 80
-  targetPort: 8000
+  nodePort: null      # only used when type=NodePort (local / CI clusters)
 
 resources:
   requests:
@@ -23,41 +26,114 @@ resources:
   limits:
     cpu: "1"
     memory: "1Gi"
-  # GPU: uncomment to request a GPU slice on nodes with nvidia.com/gpu allocatable
-  # gpu:
-  # limits:
-  # nvidia.com/gpu: "1"
+
+# GPU scheduling. Needs the NVIDIA device plugin (or GPU operator) on the node and a GPU
+# build of the image (docker build -f Dockerfile.platform --build-arg TORCH_INDEX_URL=.../cu121).
+gpu:
+  enabled: false
+  count: 1
+  resourceName: nvidia.com/gpu
+  runtimeClassName: ""          # e.g. "nvidia" on clusters that use a RuntimeClass
+  tolerations:                   # GPU nodes are usually tainted; adjust to your cluster
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpread:
+  enabled: true                 # prefer spreading replicas across nodes
 
 autoscaling:
   enabled: true
   minReplicas: 1
   maxReplicas: 5
   targetCPUUtilizationPercentage: 70
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+    scaleDown:
+      stabilizationWindowSeconds: 120   # avoid flapping when load is bursty
 
+strategy:                       # zero-downtime rolling update
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+terminationGracePeriodSeconds: 30
+
+pdb:
+  enabled: true
+  maxUnavailable: 1
+
+# Where the model checkpoint comes from. The server does not download from MLflow itself;
+# mount the checkpoint the platform promoted.
+#   none      - nothing mounted (pods stay NotReady; useful only for dry runs)
+#   configMap - small checkpoints; create with:
+#               kubectl -n <ns> create configmap <name> --from-file=bc_policy.pt=checkpoints/bc_policy.pt
+#   pvc       - an existing PersistentVolumeClaim
+#   hostPath  - a node directory (single-node / kind only)
 checkpoint:
-  # Path inside the container where the model checkpoint is expected.
-  # In production, mount this from a PersistentVolumeClaim or an initContainer
-  # that pulls from object storage. For local minikube/k3d testing, a hostPath
-  # volume works (see deployment.yaml volumeMounts comments).
-  path: /app/checkpoints/bc_policy.pt
+  source: none
+  mountPath: /app/checkpoints
+  fileName: bc_policy.pt
+  configMapName: ""
+  claimName: ""
+  hostPath: ""
 
 probes:
   readiness:
-    path: /health
+    path: /ready              # 503 until a checkpoint is loaded
     initialDelaySeconds: 5
-    periodSeconds: 10
+    periodSeconds: 5
   liveness:
     path: /health
     initialDelaySeconds: 15
     periodSeconds: 20
 
 metrics:
-  # Set to true to add the prometheus.io/scrape annotation so the platform
-  # Prometheus picks this pod up via Kubernetes service discovery automatically.
-  enabled: true
+  enabled: true               # prometheus.io/* pod annotations
   path: /metrics
   port: 8000
 
-priorityClassName: ""
-# Set to "inference-high" on a cluster with priority classes configured
-# (see PLATFORM_DESIGN.md) to protect live serving from pre-emption.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+extraEnv: []
+priorityClassName: ""         # e.g. "inference-high" to protect live serving from pre-emption
+
+# Per-team resource guard rails (one release per namespace).
+quota:
+  enabled: false
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.cpu: "8"
+    limits.memory: 16Gi
+    pods: "20"
+  containerDefaults:
+    default:
+      cpu: 500m
+      memory: 512Mi
+    defaultRequest:
+      cpu: 100m
+      memory: 128Mi
+
+networkPolicy:
+  enabled: false
+  allowedNamespaces: [monitoring]

@@ -11,6 +11,9 @@ Usage:
     # Compare all Staging runs by final_loss and promote the best one
     python mlflow/model_registry.py best
 
+    # Roll back: restore the most recently archived version to Production
+    python mlflow/model_registry.py rollback
+
 Start the MLflow UI first:
     mlflow ui --port 5000
 """
@@ -21,6 +24,30 @@ import sys
 from mlflow import MlflowClient
 
 MODEL_NAME = "manipulation-policy-prod"
+
+
+def rollback(client: MlflowClient, model_name: str = MODEL_NAME):
+    """Restore the most recent Archived version to Production.
+
+    Promotion archives the previous Production version, so after a bad
+    promotion the version to go back to is the newest *archived* one. The
+    current Production version is archived in the same call, which keeps the
+    operation reversible (running it twice flips back).
+    """
+    versions = client.search_model_versions(f"name='{model_name}'")
+    archived = [v for v in versions if v.current_stage == "Archived"]
+    if not archived:
+        print("No Archived version to roll back to.")
+        return None
+    target = max(archived, key=lambda v: int(v.version))
+    client.transition_model_version_stage(
+        name=model_name,
+        version=target.version,
+        stage="Production",
+        archive_existing_versions=True,
+    )
+    print(f"Rolled back: version {target.version} is Production again (run_id={target.run_id})")
+    return target
 
 
 def list_versions(client: MlflowClient):
@@ -49,7 +76,6 @@ def promote_latest_staging(client: MlflowClient):
 
 def promote_best(client: MlflowClient):
     """Find the Staging version with the lowest final_loss and promote it."""
-    from mlflow.tracking import MlflowClient as _C
     versions = client.search_model_versions(f"name='{MODEL_NAME}'")
     staging = [v for v in versions if v.current_stage == "Staging"]
     if not staging:
@@ -83,8 +109,12 @@ def promote_best(client: MlflowClient):
 
 def main():
     parser = argparse.ArgumentParser(description="MLflow Model Registry helper")
-    parser.add_argument("command", choices=["list", "promote", "best"])
+    parser.add_argument("command", choices=["list", "promote", "best", "rollback"])
+    parser.add_argument("--tracking-uri", default=None, help="MLflow tracking URI (default: env MLFLOW_TRACKING_URI)")
     args = parser.parse_args()
+    if args.tracking_uri:
+        import mlflow
+        mlflow.set_tracking_uri(args.tracking_uri)
     client = MlflowClient()
     if args.command == "list":
         list_versions(client)
@@ -92,6 +122,9 @@ def main():
         promote_latest_staging(client)
     elif args.command == "best":
         promote_best(client)
+    elif args.command == "rollback":
+        if rollback(client) is None:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

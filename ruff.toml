@@ -1,0 +1,7 @@
+line-length = 120
+target-version = "py311"
+extend-exclude = ["data", "mlruns"]
+
+[lint]
+# Correctness-focused: syntax errors, undefined names, unused imports/variables.
+select = ["E9", "F"]

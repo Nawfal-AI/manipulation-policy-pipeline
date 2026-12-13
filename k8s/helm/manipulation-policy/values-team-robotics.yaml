@@ -1,0 +1,19 @@
+# Team "robotics": a smaller, cost-capped tenant that scales to a single replica when idle.
+team: robotics
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 75
+resources:
+  requests: {cpu: "250m", memory: "256Mi"}
+  limits:   {cpu: "500m", memory: "512Mi"}
+quota:
+  enabled: true
+  hard:
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.cpu: "2"
+    limits.memory: 2Gi
+    pods: "6"
+networkPolicy:
+  enabled: true

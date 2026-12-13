@@ -1,127 +1,160 @@
 name: CI
 
-# Single unified pipeline - replaces the original ci.yml
-# Stages: test → hetero benchmark → promotion gate → Docker build/push
-
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  # ── 1. Unit tests ────────────────────────────────────────────────────────
-  test:
-    name: Unit tests
+  lint:
+    name: Lint (ruff)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install test dependencies
-        run: |
-          pip install numpy pytest
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - name: Run tests
-        run: pytest test_env.py -v
+        with: {python-version: "3.11"}
+      - run: pip install ruff
+      - run: ruff check .
 
-  # ── 2. Heterogeneous benchmark (CPU-only in GitHub-hosted runners) ───────
-  benchmark:
-    name: Heterogeneous inference benchmark
+  test:
+    name: Unit + integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt onnxscript
+      - name: Run tests
+        run: pytest -v
+
+  gate-e2e:
+    name: Promotion gate against a real MLflow registry
     runs-on: ubuntu-latest
     needs: test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install dependencies
+        with: {python-version: "3.11", cache: pip}
+      - name: Install
         run: |
-          pip install numpy scipy onnx onnxruntime onnxscript
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - name: Generate demo data and checkpoint
+          pip install -r requirements.txt
+      - name: Promote a good model, block a bad one, roll back
+        run: bash scripts/gate_e2e.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-e2e-evidence
+          path: evidence/gate_e2e.txt
+
+  helm:
+    name: Helm chart (lint + render every overlay)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint and template
+        run: |
+          C=k8s/helm/manipulation-policy
+          helm lint $C --set checkpoint.source=configMap --set checkpoint.configMapName=ck
+          for f in "" "-f $C/values-team-vision.yaml" "-f $C/values-team-robotics.yaml" \
+                   "-f $C/values-team-vision.yaml -f $C/values-gpu.yaml" "-f $C/values-kind.yaml"; do
+            echo "::group::helm template $f"
+            helm template rel $C -n team $f --set checkpoint.source=configMap --set checkpoint.configMapName=ck > /tmp/out.yaml
+            grep -c '^kind:' /tmp/out.yaml
+            echo "::endgroup::"
+          done
+      - name: Schema-validate rendered manifests
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz
+          C=k8s/helm/manipulation-policy
+          helm template rel $C -n team -f $C/values-team-vision.yaml -f $C/values-gpu.yaml \
+            --set checkpoint.source=configMap --set checkpoint.configMapName=ck | ./kubeconform -strict -summary
+
+  benchmark:
+    name: Inference benchmark (CPU runner)
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy scipy onnx onnxruntime onnxscript
+      - name: Checkpoint + benchmark
         run: |
           python generate_demos.py
           python scripts/ci_generate_checkpoint.py
-      - name: Run heterogeneous benchmark
+          python benchmarks/hetero/hetero_benchmark.py --checkpoint checkpoints/bc_policy.pt --latency-budget-ms 200.0 --ci
+      - name: Keep CPU-runner results separate from the committed GPU results
         run: |
-          python benchmarks/hetero/hetero_benchmark.py \
-            --checkpoint checkpoints/bc_policy.pt \
-            --latency-budget-ms 200.0 \
-            --ci
-      - name: Upload benchmark results
-        uses: actions/upload-artifact@v4
+          mv benchmarks/hetero/results.md benchmarks/hetero/results_ci_cpu.md
+          mv benchmarks/hetero/results.json benchmarks/hetero/results_ci_cpu.json
+          git checkout -- benchmarks/hetero/results.md 2>/dev/null || true
+          git checkout -- benchmarks/hetero/results.json 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
         with:
           name: benchmark-results
           path: |
-            benchmarks/hetero/results.md
-            benchmarks/hetero/results.json
-      - name: Commit benchmark results
+            benchmarks/hetero/results_ci_cpu.md
+            benchmarks/hetero/results_ci_cpu.json
+      - name: Commit CPU benchmark results
         if: github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add benchmarks/hetero/results.md benchmarks/hetero/results.json || true
-          git diff --cached --quiet || git commit -m "ci: update hetero benchmark results [skip ci]"
+          git add benchmarks/hetero/results_ci_cpu.md benchmarks/hetero/results_ci_cpu.json || true
+          git diff --cached --quiet || git commit -m "ci: update CPU benchmark results [skip ci]"
           git push || true
+    permissions:
+      contents: write
 
-  # ── 3. Promotion gate - syntax validation ───────────────────────────────
-  # The full gate (accuracy + latency + drift checks against a live MLflow
-  # registry) requires a persistent MLflow server and a registered model.
-  # That is not available in ephemeral GitHub-hosted runners, so CI validates
-  # only that the gate script is importable and its CLI parses correctly.
-  # Run the full gate locally:
-  # python platform/registry/promotion_gate.py \
-  # --model-name manipulation-policy-prod --data data/demos.npz
-  promotion-gate:
-    name: Promotion gate (syntax validation)
-    runs-on: ubuntu-latest
-    needs: benchmark
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install dependencies
-        run: |
-          pip install numpy mlflow evidently
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - name: Validate promotion gate script (syntax + CLI)
-        run: |
-          python -c "
-          import ast, sys
-          with open('platform/registry/promotion_gate.py') as f:
-              ast.parse(f.read())
-          print('[gate] syntax OK')
-          "
-          python platform/registry/promotion_gate.py --help
-        # ast.parse checks syntax without executing; --help exits 0 without MLflow
-
-  # ── 4. Build and push Docker image ──────────────────────────────────────
   build-and-push:
-    name: Build and push Docker image
+    name: Build, scan, push images
     runs-on: ubuntu-latest
-    needs: promotion-gate
+    needs: [lint, gate-e2e, helm, benchmark]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Compute lowercase image name
-        run: |
-          echo "IMAGE_NAME=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
-      - name: Build and push platform server
+      - name: Lowercase image name
+        run: echo "IMAGE_NAME=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+      - name: Build policy server (local, for scanning)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          tags: policy-server:scan
+      - name: Vulnerability scan (report only)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: policy-server:scan
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+      - name: Push platform server
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -130,7 +163,7 @@ jobs:
           tags: |
             ghcr.io/${{ env.IMAGE_NAME }}/platform-server:latest
             ghcr.io/${{ env.IMAGE_NAME }}/platform-server:${{ github.sha }}
-      - name: Build and push original policy server
+      - name: Push policy server
         uses: docker/build-push-action@v5
         with:
           context: .

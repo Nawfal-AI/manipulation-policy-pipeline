@@ -61,6 +61,14 @@ def health():
     return {"status": "ok" if _state["model"] is not None else "no_checkpoint_loaded", "device": DEVICE}
 
 
+@app.get("/ready")
+def ready():
+    """Readiness: 503 until a checkpoint is loaded, so Kubernetes sends no traffic to an empty pod."""
+    if _state["model"] is None:
+        raise HTTPException(status_code=503, detail="no checkpoint loaded")
+    return {"status": "ready", "policy_type": _state["policy_type"], "device": DEVICE}
+
+
 @app.get("/metrics")
 def metrics():
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)

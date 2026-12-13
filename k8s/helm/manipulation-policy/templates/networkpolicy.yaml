@@ -1,0 +1,29 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "mp.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "mp.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "mp.selectorLabels" . | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    # same-namespace callers (the team's own clients and load tests)
+    - from:
+        - podSelector: {}
+      ports:
+        - port: 8000
+    # Prometheus (and anything else) from the namespaces listed in values
+    {{- range .Values.networkPolicy.allowedNamespaces }}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+      ports:
+        - port: 8000
+    {{- end }}
+{{- end }}

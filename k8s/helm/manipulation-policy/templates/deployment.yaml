@@ -1,22 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Release.Name }}-policy-server
+  name: {{ include "mp.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    app: {{ .Release.Name }}-policy-server
-    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
-    team: {{ .Release.Namespace }}
+    {{- include "mp.labels" . | nindent 4 }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  strategy:
+    {{- toYaml .Values.strategy | nindent 4 }}
   selector:
     matchLabels:
-      app: {{ .Release.Name }}-policy-server
+      {{- include "mp.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        app: {{ .Release.Name }}-policy-server
-        team: {{ .Release.Namespace }}
+        {{- include "mp.labels" . | nindent 8 }}
       {{- if .Values.metrics.enabled }}
       annotations:
         prometheus.io/scrape: "true"
@@ -27,15 +28,55 @@ spec:
       {{- if .Values.priorityClassName }}
       priorityClassName: {{ .Values.priorityClassName }}
       {{- end }}
+      {{- if .Values.gpu.enabled }}
+      {{- with .Values.gpu.runtimeClassName }}
+      runtimeClassName: {{ . }}
+      {{- end }}
+      {{- end }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if or .Values.tolerations .Values.gpu.enabled }}
+      tolerations:
+        {{- with .Values.tolerations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if .Values.gpu.enabled }}
+        {{- toYaml .Values.gpu.tolerations | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.topologySpread.enabled }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "mp.selectorLabels" . | nindent 14 }}
+      {{- end }}
       containers:
         - name: policy-server
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
-            - containerPort: 8000
+            - name: http
+              containerPort: 8000
           env:
             - name: CHECKPOINT_PATH
-              value: {{ .Values.checkpoint.path | quote }}
+              value: {{ include "mp.checkpointFile" . | quote }}
+            - name: HOME
+              value: /tmp
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           resources:
             requests:
               cpu: {{ .Values.resources.requests.cpu | quote }}
@@ -43,15 +84,52 @@ spec:
             limits:
               cpu: {{ .Values.resources.limits.cpu | quote }}
               memory: {{ .Values.resources.limits.memory | quote }}
+              {{- if .Values.gpu.enabled }}
+              {{ .Values.gpu.resourceName }}: {{ .Values.gpu.count | quote }}
+              {{- end }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
           readinessProbe:
             httpGet:
               path: {{ .Values.probes.readiness.path }}
-              port: 8000
+              port: http
             initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
             periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+            failureThreshold: 3
           livenessProbe:
             httpGet:
               path: {{ .Values.probes.liveness.path }}
-              port: 8000
+              port: http
             initialDelaySeconds: {{ .Values.probes.liveness.initialDelaySeconds }}
             periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if ne .Values.checkpoint.source "none" }}
+            - name: checkpoint
+              mountPath: {{ .Values.checkpoint.mountPath }}
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        {{- if eq .Values.checkpoint.source "configMap" }}
+        - name: checkpoint
+          configMap:
+            name: {{ required "checkpoint.configMapName is required when checkpoint.source=configMap" .Values.checkpoint.configMapName }}
+        {{- else if eq .Values.checkpoint.source "pvc" }}
+        - name: checkpoint
+          persistentVolumeClaim:
+            claimName: {{ required "checkpoint.claimName is required when checkpoint.source=pvc" .Values.checkpoint.claimName }}
+            readOnly: true
+        {{- else if eq .Values.checkpoint.source "hostPath" }}
+        - name: checkpoint
+          hostPath:
+            path: {{ required "checkpoint.hostPath is required when checkpoint.source=hostPath" .Values.checkpoint.hostPath }}
+            type: Directory
+        {{- end }}

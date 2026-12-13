@@ -1,23 +1,31 @@
-FROM python:3.11-slim
+# Multi-model platform server (mlplatform/serving/model_router.py).
+# CPU build by default. GPU image:
+#   docker build -f Dockerfile.platform \
+#     --build-arg TORCH_INDEX_URL=https://download.pytorch.org/whl/cu121 -t platform-server:gpu .
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
 
+FROM python:3.11-slim
+ARG TORCH_INDEX_URL
 WORKDIR /app
 
-# System dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
+COPY requirements-platform.txt ./
+# Install torch from the chosen index first so the requirements file does not pull the large
+# default CUDA wheels into a CPU image.
+RUN pip install --no-cache-dir torch --index-url ${TORCH_INDEX_URL} \
+ && pip install --no-cache-dir -r requirements-platform.txt
 
-# Python dependencies
-COPY requirements.txt requirements-platform.txt ./
-RUN pip install --no-cache-dir -r requirements-platform.txt
-
-# Application source
 COPY models.py ./
-COPY platform/ ./platform/
+COPY mlplatform/ ./mlplatform/
+
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+USER 10001
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
 
 EXPOSE 8001
 
 HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"
 
-CMD ["uvicorn", "platform.serving.model_router:app", "--host", "0.0.0.0", "--port", "8001"]
+CMD ["uvicorn", "mlplatform.serving.model_router:app", "--host", "0.0.0.0", "--port", "8001"]

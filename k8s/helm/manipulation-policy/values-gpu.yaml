@@ -1,0 +1,6 @@
+# Overlay for GPU nodes. Combine with a team file:  -f values-team-vision.yaml -f values-gpu.yaml
+gpu:
+  enabled: true
+  count: 1
+nodeSelector:
+  nvidia.com/gpu.present: "true"     # label set by NVIDIA GPU feature discovery

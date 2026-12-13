@@ -1,62 +1,53 @@
-# 🤖 manipulation-policy-pipeline
+# manipulation-policy-pipeline
 
-**A shared multi-tenant ML platform for robotics policy learning** - covering
-multi-model serving, automated promotion gates, heterogeneous inference
-benchmarking, experiment tracking, Kubernetes orchestration, full observability,
-CI/CD, and automated deployment.
+**A shared, multi-tenant ML platform for robotics policy learning.** It trains manipulation policies
+(Behavioural Cloning and a Diffusion Policy), registers them in MLflow, promotes them to Production only
+through automated quality gates, serves any registered model/version through one router, and deploys per-team
+to Kubernetes with autoscaling, quotas, metrics and alerts.
 
-Trains manipulation policies (Behavioural Cloning and Diffusion Policy), then
-wraps them in a production-grade shared platform that demonstrates the full ML
-lifecycle from training to live monitoring - designed around the operational
-model of large scientific institutions where multiple independent teams share
-one inference infrastructure.
+Everything in this README is something you can run or that CI runs; the **Evidence** table says which.
 
 ---
 
-## ✨ What this demonstrates
+## Evidence: what is verified, and how
 
-| Capability | Technology |
-|---|---|
-| Policy training (BC + Diffusion Policy) | PyTorch |
-| Experiment tracking + model registry | MLflow |
-| **Automated promotion gate** (accuracy · latency · drift) | **MLflow + Evidently AI** |
-| **Multi-model serving router** (any registered model, any version) | **FastAPI** |
-| **Heterogeneous inference benchmark** (CPU · GPU FP16 · ONNX RT) | **PyTorch · ONNXRuntime** |
-| GPU inference optimisation | FP16 · torch.compile · ONNX opset 18 |
-| Data drift monitoring | Evidently AI |
-| Containerisation | Docker |
-| Orchestration + auto-scaling | Kubernetes · HPA |
-| Multi-team isolation | Helm (per-namespace) |
-| Observability (all models side by side) | Prometheus · Grafana |
-| CI/CD (test → benchmark → gate → push) | GitHub Actions |
-| Automated deployment | Ansible |
+| Claim | How it is verified | Where |
+|---|---|---|
+| Gate **promotes** a good model, **blocks** a bad one (Production untouched), and **rolls back** | `scripts/gate_e2e.sh` against a real MLflow registry; also pytest | CI job `gate-e2e` (uploads `gate_e2e.txt`), `tests/test_gate.py` |
+| Gate checks accuracy, closed-loop task success, p95 latency and drift, and records verdicts as MLflow tags | 26 automated tests incl. a shifted-distribution drift test | `tests/`, `docs/GATES.md` |
+| Multi-model router: Production vs pinned-version routing (A/B), promotion takes effect, bounded LRU cache, error metrics without label-cardinality blow-up | `tests/test_router.py` | CI job `test` |
+| Helm chart renders and schema-validates for two tenants, a GPU overlay and a kind overlay | `helm lint`, `helm template`, `kubeconform` | CI job `helm` |
+| HPA scale-out, zero-downtime rolling update, `helm rollback`, pod-kill recovery on a real cluster | `scripts/k8s_e2e.sh` in a kind cluster; uploads HPA timeline, load-test tables, helm history | Workflow **Kubernetes e2e (kind)** (manual / weekly) |
+| Prometheus SLO recording rules and alerts | PromQL parsed; rules mounted in `docker-compose.platform.yml` | `monitoring/alerts.yml`, `docs/OPERATIONS.md` |
+| Inference benchmark: CPU fp32, GPU fp16, ONNX Runtime CPU / INT8 / CUDA EP / TensorRT EP, with hardware recorded | `benchmarks/hetero/hetero_benchmark.py` (CI writes CPU-runner results to `results_ci_cpu.md`; GPU rows come from `scripts/gpu_run.sh` / the Kaggle notebook into `results.md`) | `benchmarks/hetero/results.md`, `benchmarks/hetero/results_ci_cpu.md`, `benchmarks/results.md` (Tesla T4) |
+| Training-throughput study: data loading, AMP, `torch.compile`, DDP scaling, profiler traces | `benchmarks/training/run_matrix.py` (`--quick` runs on CPU) | `benchmarks/training/README.md` |
+
+Measured on a Tesla T4 (`benchmarks/results.md`, batch 1): ONNX Runtime 0.012 ms p50 vs 0.134 ms for PyTorch fp32 (about 11x).
+fp16 and `torch.compile` gave no gain for this very small MLP; the benchmark reports that as is.
 
 ---
 
-## 🏗 Platform architecture
+## Platform architecture
 
 ```
 Training (any team)
-  └── mlflow_tracking.py → MLflow Experiment + Run
-        └── model_registry.py → Staging version in Model Registry
-              └── platform/registry/promotion_gate.py
-                    ├── Gate 1: accuracy (final_loss ≤ threshold)
-                    ├── Gate 2: latency (p95 ≤ budget_ms)
-                    └── Gate 3: drift (Evidently, share_drifted < threshold)
-                          └── [all pass] → Production version
-                                └── platform/serving/model_router.py
-                                      ├── GET /models (list all models + stages)
-                                      ├── GET /models/{name} (versions + metadata)
-                                      ├── POST /models/{name}/predict (Production)
-                                      └── POST /models/{name}/{version}/predict (A/B testing)
-                                            └── Prometheus metrics per model_name + version
-                                                  └── Grafana: all models side by side
+  └── mlflow/mlflow_tracking.py → MLflow experiment + run → Staging version in the registry
+        └── mlplatform/registry/promotion_gate.py
+              ├── accuracy  final_loss vs a per-policy threshold
+              ├── success   closed-loop success rate in the PushEnv simulator
+              ├── latency   p95 batch-1 inference vs budget
+              └── drift     Evidently, reference vs current observations
+                    └── all pass → Production   (verdicts stored as MLflow tags; `model_registry.py rollback` undoes it)
+                          └── mlplatform/serving/model_router.py  (FastAPI)
+                                ├── GET  /models, /models/{name}
+                                ├── POST /models/{name}/predict            Production
+                                ├── POST /models/{name}/{version}/predict  A/B, canary, "staging"
+                                └── /health  /ready  /metrics → Prometheus (alerts.yml) → Grafana
 
-CI (every push to main)
-  └── test → hetero benchmark → gate (syntax validation) → Docker build/push
-                └── benchmarks/hetero/results.md (committed back to repo)
-  Note: full promotion gate (accuracy + latency + drift) is run locally against
-  a live MLflow registry - see PLATFORM_DESIGN_V2.md for instructions.
+Kubernetes (k8s/helm/manipulation-policy): one release per team namespace
+  Deployment + HPA + PDB + Service, ResourceQuota/LimitRange, NetworkPolicy, optional GPU scheduling
+
+CI (.github/workflows/ci.yml): lint → tests → gate e2e → helm validate → benchmark → build, scan, push
 ```
 
 ---
@@ -80,184 +71,104 @@ CI (every push to main)
 
 ---
 
-## 🚀 Quick start
+## Quick start
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-dev.txt onnxscript
+make test
+```
 
 ### 1. Train and register a model
 ```bash
-pip install -r requirements.txt
 python generate_demos.py
-python mlflow/mlflow_tracking.py --policy bc --data data/demos.npz
+python mlflow/mlflow_tracking.py --policy bc --data data/demos.npz      # registers a Staging version
 mlflow ui --port 5000
 ```
+Use `--tracking-uri sqlite:///mlflow.db` (or `MLFLOW_TRACKING_URI`) to pick the registry.
 
-### 2. Run the promotion gate (evaluates and promotes to Production)
+### 2. Run the promotion gate
 ```bash
-python platform/registry/promotion_gate.py \
-  --model-name manipulation-policy-prod \
-  --data data/demos.npz
+python mlplatform/registry/promotion_gate.py --model-name manipulation-policy-prod --dry-run
+python mlplatform/registry/promotion_gate.py --model-name manipulation-policy-prod
+python mlflow/model_registry.py rollback        # restore the previous Production version
 ```
-Gate result is written to `platform/registry/gate_result.json`.
-Use `--dry-run` to evaluate gates without promoting.
+Thresholds and their rationale: [docs/GATES.md](docs/GATES.md). The full promote / block / roll back scenario: `bash scripts/gate_e2e.sh`.
 
-### 3. Start the full platform stack (multi-model router + all services)
+### 3. Start the platform stack
 ```bash
 docker compose -f docker-compose.platform.yml up --build
 ```
-
 | Service | URL |
 |---|---|
-| **Platform API (multi-model)** | http://localhost:8001/docs |
-| MLflow UI | http://localhost:5000 |
-| Prometheus | http://localhost:9090 |
-| Grafana (all-models dashboard) | http://localhost:3000 |
+| Platform API | http://localhost:8001/docs |
+| MLflow | http://localhost:5000 |
+| Prometheus (rules + alerts) | http://localhost:9090 |
+| Grafana (admin / admin) | http://localhost:3000 |
 
-### 4. List all registered models
 ```bash
 curl http://localhost:8001/models
-```
-
-### 5. Predict with the Production version
-```bash
 curl -X POST http://localhost:8001/models/manipulation-policy-prod/predict \
-     -H "Content-Type: application/json" \
-     -d '{"observation": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]}'
+     -H "Content-Type: application/json" -d '{"observation": [0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8]}'
+curl -X POST http://localhost:8001/models/manipulation-policy-prod/2/predict ...   # a specific version
+python scripts/loadtest.py --url http://localhost:8001/models/manipulation-policy-prod/predict --stages 20:10,100:20
 ```
 
-### 6. Predict with a specific version (A/B testing)
+### 4. Deploy per team on Kubernetes
 ```bash
-curl -X POST http://localhost:8001/models/manipulation-policy-prod/2/predict \
-     -H "Content-Type: application/json" \
-     -d '{"observation": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]}'
+kubectl create ns team-vision
+kubectl -n team-vision create configmap policy-checkpoint --from-file=bc_policy.pt=checkpoints/bc_policy.pt
+helm install vision k8s/helm/manipulation-policy -n team-vision \
+  -f k8s/helm/manipulation-policy/values-team-vision.yaml \
+  --set checkpoint.source=configMap --set checkpoint.configMapName=policy-checkpoint
+# GPU node:  add  -f k8s/helm/manipulation-policy/values-gpu.yaml
+```
+Local cluster with the full scenario (HPA load test, rolling update, rollback, pod kill):
+`kind create cluster --config k8s/kind/kind-config.yaml && bash scripts/k8s_e2e.sh`.
+
+### 5. Benchmarks
+```bash
+python benchmarks/hetero/hetero_benchmark.py --checkpoint checkpoints/bc_policy.pt        # inference
+python benchmarks/training/run_matrix.py --quick                                          # training study
+bash scripts/gpu_run.sh                                                                   # everything, on a GPU box
 ```
 
-### 7. Run the heterogeneous inference benchmark
+### 6. Drift monitoring and Ansible
 ```bash
-python benchmarks/hetero/hetero_benchmark.py \
-  --checkpoint checkpoints/bc_policy.pt \
-  --latency-budget-ms 10.0
-```
-Results are written to `benchmarks/hetero/results.md` and `results.json`.
-See [benchmarks/hetero/results.md](benchmarks/hetero/results.md) for the latest numbers.
-
-### 8. Run drift monitoring
-```bash
-python monitoring/drift/drift_monitor.py \
-  --reference data/demos.npz \
-  --production data/demos.npz \
-  --output monitoring/drift/drift_report.html
-```
-
-### 9. Deploy to any Ubuntu server via Ansible
-```bash
-pip install ansible
-ansible-galaxy collection install community.docker
-ansible-playbook ansible/playbook.yml -i ansible/inventory.ini
-```
-See [ansible/README.md](ansible/README.md) for local Docker test instructions.
-
-### 10. Kubernetes (original single-model stack)
-```bash
-kubectl apply -f k8s/
-kubectl port-forward svc/grafana 3000:3000
+python monitoring/drift/drift_monitor.py --reference data/demos.npz --production data/demos.npz --output monitoring/drift/drift_report.html
+ansible-playbook ansible/playbook.yml -i ansible/inventory.ini     # see ansible/README.md
 ```
 
 ---
 
-## 🔧 Repository structure
+## Repository structure
 
 ```
-manipulation-policy-pipeline/
-│
-├── platform/ ← NEW: shared ML platform layer
-│ ├── registry/
-│ │ └── promotion_gate.py ← automated gate: accuracy · latency · drift
-│ └── serving/
-│ └── model_router.py ← multi-model FastAPI router
-│
-├── benchmarks/
-│ ├── hetero/
-│ │ └── hetero_benchmark.py ← NEW: CPU · GPU FP16 · ONNX benchmark harness
-│ ├── inference_benchmark.py ← original single-model GPU benchmark
-│ └── results.md ← benchmark results (committed by CI)
-│
-├── monitoring/
-│ ├── grafana/
-│ │ ├── platform_dashboard.json ← NEW: all-models Grafana dashboard (auto-provisioned)
-│ │ └── provisioning/ ← NEW: Grafana auto-provisioning config
-│ ├── drift/
-│ │ └── drift_monitor.py
-│ ├── prometheus.yml ← original single-model scrape config
-│ └── prometheus.platform.yml ← NEW: multi-model scrape config
-│
-├── mlflow/
-│ ├── mlflow_tracking.py
-│ └── model_registry.py
-│
-├── .github/workflows/
-│ └── ci.yml ← unified: test → benchmark → gate (syntax) → Docker push
-│
-├── scripts/
-│ └── ci_generate_checkpoint.py ← CI helper: trains minimal checkpoint for benchmark
-│
-├── k8s/helm/manipulation-policy/ ← Helm chart: per-team namespace isolation
-├── ansible/ ← full-stack automated deployment
-│
-├── train_policy.py
-├── models.py
-├── serve.py ← original single-model server (unchanged)
-├── evaluate_policy.py
-├── generate_demos.py
-├── docker-compose.yml ← original single-model stack
-├── docker-compose.platform.yml ← NEW: full platform stack
-├── Dockerfile ← original
-├── Dockerfile.platform ← NEW: platform server image
-├── requirements.txt
-├── requirements-platform.txt ← NEW: platform dependencies
-├── PLATFORM_DESIGN.md ← multi-tenant design notes
-├── PLATFORM_DESIGN_V2.md ← NEW: v2 architecture document
-└── DEPLOYMENT_RUNBOOK.md
+mlplatform/registry/promotion_gate.py   automated gate (accuracy, success, latency, drift) + audit tags
+mlplatform/serving/model_router.py      multi-model router: TTL resolve cache, LRU model cache, metrics
+mlflow/                                 training with tracking, registry helper (list, promote, best, rollback)
+k8s/helm/manipulation-policy/           chart + values for two tenants, GPU, kind
+k8s/kind/                               kind cluster config (NodePorts for load tests)
+monitoring/                             Prometheus config + alerts.yml, Grafana dashboard, Evidently drift
+benchmarks/hetero/                      inference benchmark (CPU / fp16 / ORT CPU, INT8, CUDA, TensorRT)
+benchmarks/training/                    training throughput study (data loading, AMP, compile, DDP, profiler)
+scripts/                                gate_e2e.sh, k8s_e2e.sh, loadtest.py, gpu_run.sh, ci_generate_checkpoint.py
+tests/                                  26 tests incl. gate and router against a real SQLite MLflow registry
+docs/                                   GATES.md, OPERATIONS.md (SLOs, runbook), screenshots
+ansible/                                full-stack deployment to a Linux host
 ```
+
+Design notes: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md), [PLATFORM_DESIGN_V2.md](PLATFORM_DESIGN_V2.md), [DEPLOYMENT_RUNBOOK.md](DEPLOYMENT_RUNBOOK.md).
 
 ---
 
-## ⚙️ Generating checkpoints
+## Limitations
 
-Checkpoint `.pt` files are excluded from the repository (too large for GitHub).
-Regenerate them locally in under 2 minutes:
+- The task is a 2-D simulated pick-and-carry, and the policies are small MLPs. This is a platform demonstration, not a robot result.
+- The accuracy gate uses training loss; MLflow registry *stages* are deprecated upstream, so `mlflow<3` is pinned (migration to aliases is the next step).
+- Model checkpoints are mounted into pods (ConfigMap / PVC / hostPath); there is no automatic pull from the registry into the serving pods yet.
+- GPU and Kubernetes results exist only for the runs whose artifacts are linked above; nothing is extrapolated.
 
-```bash
-pip install -r requirements.txt
-python generate_demos.py # generates data/demos.npz
-python mlflow/mlflow_tracking.py --policy bc --data data/demos.npz
-# checkpoint saved to checkpoints/bc_policy.pt
-```
+## Contributing and licence
 
----
-
-## Helm chart - multi-team isolated deployment
-
-The `k8s/helm/manipulation-policy/` chart packages the full serving stack
-(Deployment, Service, HPA, Prometheus scrape annotations) so any team can
-deploy their own isolated instance:
-
-```bash
-helm install my-policy k8s/helm/manipulation-policy \
-  --namespace my-team \
-  --create-namespace \
-  --set image.tag=abc123
-
-helm upgrade my-policy k8s/helm/manipulation-policy \
-  --namespace my-team \
-  --set image.tag=def456
-
-helm uninstall my-policy --namespace my-team
-```
-
-Values you can override per team: `image.tag`, `replicaCount`, `resources.*`,
-`autoscaling.*`, `checkpoint.path`, `priorityClassName`.
-See `k8s/helm/manipulation-policy/values.yaml` for all options.
-
----
-
-## 📄 License
-MIT
+See [CONTRIBUTING.md](CONTRIBUTING.md). MIT licence.

@@ -14,12 +14,12 @@ independent experiment teams.
 Training (any team)
   └── mlflow_tracking.py → MLflow Experiment + Run
         └── model_registry.py → Staging version in Model Registry
-              └── platform/registry/promotion_gate.py
+              └── mlplatform/registry/promotion_gate.py
                     ├── Gate 1: accuracy (final_loss <= threshold)
                     ├── Gate 2: latency (p95 <= budget_ms)
                     └── Gate 3: drift (Evidently, share_drifted < threshold)
                           └── [all pass] → Production version
-                                └── platform/serving/model_router.py
+                                └── mlplatform/serving/model_router.py
                                       ├── GET /models (all registered models)
                                       ├── GET /models/{name} (versions + stages)
                                       ├── POST /models/{name}/predict (Production)
@@ -40,11 +40,12 @@ Benchmarking (CI on every push)
 
 ## Component 1: Automated Promotion Gate
 
-**File:** `platform/registry/promotion_gate.py`
+**File:** `mlplatform/registry/promotion_gate.py`
 
 Implements three quality gates that must all pass before a Staging model
 version is promoted to Production. This is the "evaluation" piece of the
-ML lifecycle that the job description calls out explicitly.
+ML lifecycle. See `docs/GATES.md` for the current thresholds, their rationale and known limits
+(the table below shows the original three gates; the gate now also checks closed-loop task success).
 
 | Gate | What it checks | Configurable via |
 |---|---|---|
@@ -55,19 +56,19 @@ ML lifecycle that the job description calls out explicitly.
 If any gate fails, the script exits non-zero, which blocks the CI `promotion-gate`
 job from proceeding to the Docker build/push step.
 
-The gate result is written to `platform/registry/gate_result.json` and uploaded
+The gate result is written to `mlplatform/registry/gate_result.json` and uploaded
 as a CI artifact so it is auditable for every deployment.
 
 ```bash
 # Manual promotion with gates
-python platform/registry/promotion_gate.py \
+python mlplatform/registry/promotion_gate.py \
     --model-name manipulation-policy-prod \
     --max-loss 0.01 \
     --max-latency-ms 10.0 \
     --data data/demos.npz
 
 # Dry-run (evaluate gates but do not promote)
-python platform/registry/promotion_gate.py \
+python mlplatform/registry/promotion_gate.py \
     --model-name manipulation-policy-prod --dry-run
 ```
 
@@ -75,7 +76,7 @@ python platform/registry/promotion_gate.py \
 
 ## Component 2: Multi-Model Serving Router
 
-**File:** `platform/serving/model_router.py`
+**File:** `mlplatform/serving/model_router.py`
 
 Replaces the single-model `serve.py` with a shared inference platform that
 can serve any registered model by name and version - no server restart or
@@ -195,7 +196,7 @@ ephemeral GitHub-hosted runners. CI validates syntax and CLI parsing only.
 Run the full gate locally after training:
 
 ```bash
-python platform/registry/promotion_gate.py \
+python mlplatform/registry/promotion_gate.py \
   --model-name manipulation-policy-prod \
   --data data/demos.npz
 ```
@@ -210,7 +211,7 @@ python generate_demos.py
 python mlflow/mlflow_tracking.py --policy bc --data data/demos.npz
 
 # 2. Run promotion gate (evaluates and promotes to Production)
-python platform/registry/promotion_gate.py \
+python mlplatform/registry/promotion_gate.py \
     --model-name manipulation-policy-prod \
     --data data/demos.npz
 

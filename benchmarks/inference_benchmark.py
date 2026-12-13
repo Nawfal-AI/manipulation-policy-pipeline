@@ -91,7 +91,7 @@ def benchmark_compiled(model, batch, device):
 def benchmark_onnx(model, batch, device, export_path="benchmarks/policy.onnx"):
     """Export to ONNX and benchmark with ONNX Runtime."""
     try:
-        import onnx
+        import onnx  # noqa: F401  (availability check)
         import onnxruntime as ort
     except ImportError:
         return {"mode": "onnx", "note": "onnx/onnxruntime not installed - pip install onnx onnxruntime"}
@@ -146,7 +146,7 @@ def save_results(all_results: dict, output_dir: str = "benchmarks"):
     with open(md_path, "w") as f:
         f.write("# Inference Benchmark Results\n\n")
         f.write(f"Device: {all_results['device']} \n")
-        f.write(f"Model: BC Policy (obs_dim=8, action_dim=2) \n\n")
+        f.write("Model: BC Policy (obs_dim=8, action_dim=2) \n\n")
         for batch_size, runs in all_results["benchmarks"].items():
             f.write(f"## Batch size = {batch_size}\n\n")
             f.write("| Mode | p50 latency (ms) | p95 latency (ms) | Throughput (samples/s) |\n")

@@ -54,7 +54,7 @@ def run_drift_check(reference_path, production_path, output_path, threshold=DRIF
     share = drift_result.get("share_of_drifted_columns", 0.0)
     drift_detected = share >= threshold
 
-    print(f"\nDrift summary:")
+    print("\nDrift summary:")
     print(f"  Features drifted : {num_drifted}/{len(FEATURE_NAMES)}")
     print(f"  Share drifted    : {share:.1%}")
     print(f"  Drift detected   : {drift_detected}")

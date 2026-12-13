@@ -3,7 +3,7 @@ version: "3.8"
 # ML Platform - full stack with multi-model router
 #
 # Services:
-# platform - multi-model FastAPI router (platform/serving/model_router.py)
+# platform - multi-model FastAPI router (mlplatform/serving/model_router.py)
 # mlflow - experiment tracking + model registry
 # prometheus - metrics scraping
 # grafana - multi-model dashboard (auto-provisioned)
@@ -64,6 +64,7 @@ services:
       - "9090:9090"
     volumes:
       - ./monitoring/prometheus.platform.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
     depends_on:
       - platform
 

@@ -1,0 +1,9 @@
+# Single-node kind cluster that exposes two NodePorts to the host so a load generator on the
+# host can reach each tenant's service (30080 = robotics, 30081 = vision).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - {containerPort: 30080, hostPort: 30080, protocol: TCP}
+      - {containerPort: 30081, hostPort: 30081, protocol: TCP}

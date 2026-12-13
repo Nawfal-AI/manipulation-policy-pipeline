@@ -1,0 +1,80 @@
+# Prometheus recording + alerting rules for the ML platform.
+# Thresholds are INITIAL TARGETS, not measured SLOs: tune them from the latency histograms
+# after a load test (see docs/OPERATIONS.md). Validate with:  promtool check rules monitoring/alerts.yml
+groups:
+  - name: ml-platform-slo-recording
+    interval: 15s
+    rules:
+      - record: platform:request_error_ratio:rate5m
+        expr: |
+          sum(rate(platform_requests_total{status="error"}[5m]))
+          /
+          clamp_min(sum(rate(platform_requests_total[5m])), 1e-9)
+      - record: platform:request_duration_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (le) (rate(platform_request_duration_seconds_bucket[5m])))
+      - record: platform:request_duration_seconds:p99_5m
+        expr: histogram_quantile(0.99, sum by (le) (rate(platform_request_duration_seconds_bucket[5m])))
+      - record: platform:inference_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (le, model_name, version) (rate(platform_inference_latency_seconds_bucket[5m])))
+      - record: platform:requests:rate1m
+        expr: sum by (model_name, version) (rate(platform_requests_total[1m]))
+
+  - name: ml-platform-alerts
+    rules:
+      - alert: PlatformDown
+        expr: up{job="ml-platform"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Platform router {{ $labels.instance }} is not being scraped"
+          runbook: "docs/OPERATIONS.md#platformdown"
+
+      - alert: PlatformHighErrorRate
+        expr: platform:request_error_ratio:rate5m > 0.05
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "More than 5% of prediction requests are failing ({{ $value | humanizePercentage }})"
+          runbook: "docs/OPERATIONS.md#platformhigherrorrate"
+
+      - alert: PlatformHighLatencyP95
+        expr: platform:request_duration_seconds:p95_5m > 0.25
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 request latency is {{ $value | humanizeDuration }} (target 250ms)"
+          runbook: "docs/OPERATIONS.md#platformhighlatencyp95"
+
+      - alert: PlatformRegistryErrors
+        expr: increase(platform_registry_errors_total[5m]) > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "The router cannot reach the MLflow registry; new models and promotions will not resolve"
+          runbook: "docs/OPERATIONS.md#platformregistryerrors"
+
+      - alert: PlatformSlowModelLoad
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(platform_model_load_seconds_bucket[15m]))) > 10
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Loading a model version takes more than 10s (p95); cold requests will time out"
+
+      - alert: PlatformSaturated
+        expr: max_over_time(platform_inflight_requests[5m]) > 50
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "More than 50 requests in flight on one replica; the HPA should be adding capacity"
+
+  - name: policy-server-alerts
+    rules:
+      - alert: PolicyServerHighErrorRate
+        expr: |
+          sum(rate(policy_requests_total{status="error"}[5m]))
+          / clamp_min(sum(rate(policy_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "policy-server error ratio above 5%"

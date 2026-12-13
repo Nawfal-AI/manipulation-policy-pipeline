@@ -1,0 +1,26 @@
+{{- if .Values.quota.enabled }}
+# Per-team guard rails. Install ONE release per team namespace: quotas from several
+# releases in the same namespace add up as independent constraints.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: {{ .Release.Name }}-quota
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "mp.labels" . | nindent 4 }}
+spec:
+  hard:
+    {{- toYaml .Values.quota.hard | nindent 4 }}
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: {{ .Release.Name }}-defaults
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "mp.labels" . | nindent 4 }}
+spec:
+  limits:
+    - type: Container
+      {{- toYaml .Values.quota.containerDefaults | nindent 6 }}
+{{- end }}

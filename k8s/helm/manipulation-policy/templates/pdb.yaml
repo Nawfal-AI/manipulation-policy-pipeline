@@ -1,0 +1,14 @@
+{{- if .Values.pdb.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "mp.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "mp.labels" . | nindent 4 }}
+spec:
+  maxUnavailable: {{ .Values.pdb.maxUnavailable }}
+  selector:
+    matchLabels:
+      {{- include "mp.selectorLabels" . | nindent 6 }}
+{{- end }}

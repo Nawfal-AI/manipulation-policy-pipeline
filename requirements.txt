@@ -7,7 +7,8 @@ prometheus-client>=0.20.0
 requests>=2.31.0
 pytest>=8.0.0
 # MLflow - experiment tracking + model registry
-mlflow>=2.13.0
+mlflow>=2.13.0,<3
+sqlalchemy>=1.4.0,<2.1   # mlflow 2.x cannot import SQLAlchemy 2.1
 # Evidently - data drift monitoring (pin to 0.4.x - 0.7.x has breaking API changes)
 evidently==0.4.30
 # pandas pinned for evidently compatibility

@@ -1,0 +1,19 @@
+# Team "vision": a latency-sensitive team that wants headroom and tight quotas.
+team: vision
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 60
+resources:
+  requests: {cpu: "500m", memory: "512Mi"}
+  limits:   {cpu: "1",    memory: "1Gi"}
+quota:
+  enabled: true
+  hard:
+    requests.cpu: "4"
+    requests.memory: 4Gi
+    limits.cpu: "8"
+    limits.memory: 8Gi
+    pods: "12"
+networkPolicy:
+  enabled: true

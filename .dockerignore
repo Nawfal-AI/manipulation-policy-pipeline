@@ -1,0 +1,14 @@
+.git
+.github
+__pycache__
+*.pyc
+data/
+mlruns/
+mlflow.db
+checkpoints/*.pt
+checkpoints/*.onnx
+benchmarks/
+docs/
+tests/
+results/
+*.md

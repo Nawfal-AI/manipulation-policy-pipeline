@@ -142,7 +142,7 @@ def train(policy_type: str, data_path: str, epochs: int, batch_size: int, lr: fl
 
         print(f"\nRun ID : {run.info.run_id}")
         print(f"Final loss : {final_loss:.5f}")
-        print(f"MLflow UI  : mlflow ui --port 5000  →  http://localhost:5000")
+        print("MLflow UI  : mlflow ui --port 5000  →  http://localhost:5000")
         return run.info.run_id, final_loss
 
 
@@ -153,7 +153,10 @@ def main():
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--batch_size", type=int, default=256)
     parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--tracking-uri", default=None, help="MLflow tracking URI (default: env MLFLOW_TRACKING_URI)")
     args = parser.parse_args()
+    if args.tracking_uri:
+        mlflow.set_tracking_uri(args.tracking_uri)
     train(args.policy, args.data, args.epochs, args.batch_size, args.lr)
 
 
