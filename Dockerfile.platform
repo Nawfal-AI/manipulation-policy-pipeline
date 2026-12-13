@@ -4,7 +4,7 @@
 #     --build-arg TORCH_INDEX_URL=https://download.pytorch.org/whl/cu121 -t platform-server:gpu .
 ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
 
-FROM python:3.11-slim
+FROM python:3.13-slim
 ARG TORCH_INDEX_URL
 WORKDIR /app
 

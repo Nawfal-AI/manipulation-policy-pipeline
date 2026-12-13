@@ -2,13 +2,13 @@
 # CPU build by default; for a GPU image pass --build-arg TORCH_INDEX_URL=https://download.pytorch.org/whl/cu121
 ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
 
-FROM python:3.11-slim AS builder
+FROM python:3.13-slim AS builder
 ARG TORCH_INDEX_URL
 WORKDIR /build
 COPY requirements-serve.txt .
 RUN pip install --no-cache-dir --target=/build/deps --extra-index-url ${TORCH_INDEX_URL} -r requirements-serve.txt
 
-FROM python:3.11-slim
+FROM python:3.13-slim
 WORKDIR /app
 COPY --from=builder /build/deps /usr/local/lib/python3.11/site-packages
 COPY models.py serve.py ./
