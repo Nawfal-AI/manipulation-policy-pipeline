@@ -1,0 +1,18 @@
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                          ProfilerStep*         0.00%       0.000us         0.00%       0.000us       0.000us      99.117ms       110.43%      99.117ms       9.912ms            10  
+## Call CompiledFxGraph folyysrdn5kxgh2pzkoqulf5sis3...         0.00%       0.000us         0.00%       0.000us       0.000us      49.222ms        54.84%      49.222ms       4.922ms            10  
+autograd::engine::evaluate_function: CompiledFunctio...         0.17%     192.919us         9.75%      11.135ms       1.113ms       0.000us         0.00%      49.000ms       4.900ms            10  
+                               CompiledFunctionBackward         1.02%       1.167ms         9.58%      10.942ms       1.094ms       0.000us         0.00%      49.000ms       4.900ms            10  
+## Call CompiledFxGraph folyysrdn5kxgh2pzkoqulf5sis3...         4.50%       5.136ms         8.56%       9.775ms     977.457us       0.000us         0.00%      49.000ms       4.900ms            10  
+                                               aten::mm         1.42%       1.626ms         2.01%       2.297ms      45.932us      42.134ms        46.94%      42.134ms     842.678us            50  
+                                          ProfilerStep*        19.90%      22.727ms        87.91%     100.421ms      10.042ms       0.000us         0.00%      40.627ms       4.063ms            10  
+## Call CompiledFxGraph f46eb4nlotduzrppiqsboqdpol5w...         0.00%       0.000us         0.00%       0.000us       0.000us      27.125ms        30.22%      27.125ms       2.712ms            10  
+                             Torch-Compiled Region: 0/0         0.71%     812.811us         7.56%       8.639ms     863.863us       0.000us         0.00%      25.396ms       2.540ms            10  
+                                       CompiledFunction         0.67%     767.833us         6.69%       7.640ms     764.033us       0.000us         0.00%      25.396ms       2.540ms            10  
+## Call CompiledFxGraph f46eb4nlotduzrppiqsboqdpol5w...         3.10%       3.541ms         6.02%       6.872ms     687.250us       0.000us         0.00%      25.396ms       2.540ms            10  
+                                            aten::addmm         1.02%       1.161ms         1.26%       1.443ms      48.103us      20.836ms        23.21%      20.836ms     694.546us            30  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 114.234ms
+Self CUDA time total: 89.758ms

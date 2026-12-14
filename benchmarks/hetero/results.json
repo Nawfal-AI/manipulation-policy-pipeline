@@ -1,0 +1,203 @@
+{
+  "device": {
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 4,
+    "gpu_name": "Tesla T4",
+    "device": "cuda",
+    "torch": "2.11.0+cu130",
+    "onnxruntime": "1.32.0",
+    "ort_providers": [
+      "TensorrtExecutionProvider",
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  "results": [
+    {
+      "target": "cpu_fp32",
+      "batch_size": 1,
+      "p50_ms": 0.0534,
+      "p95_ms": 0.0843,
+      "p99_ms": 0.118,
+      "mean_ms": 0.0583,
+      "throughput_per_sec": 17154
+    },
+    {
+      "target": "gpu_fp16",
+      "batch_size": 1,
+      "p50_ms": 0.1322,
+      "p95_ms": 0.1647,
+      "p99_ms": 0.244,
+      "mean_ms": 0.1365,
+      "throughput_per_sec": 7327
+    },
+    {
+      "target": "onnx_cpu",
+      "batch_size": 1,
+      "p50_ms": 0.0168,
+      "p95_ms": 0.0266,
+      "p99_ms": 0.0376,
+      "mean_ms": 0.0184,
+      "throughput_per_sec": 54376,
+      "execution_providers": [
+        "CPUExecutionProvider"
+      ],
+      "model_size_kb": 70
+    },
+    {
+      "target": "onnx_cpu_int8",
+      "batch_size": 1,
+      "p50_ms": 0.03,
+      "p95_ms": 0.0444,
+      "p99_ms": 0.0521,
+      "mean_ms": 0.0319,
+      "throughput_per_sec": 31358,
+      "execution_providers": [
+        "CPUExecutionProvider"
+      ],
+      "model_size_kb": 22
+    },
+    {
+      "target": "onnx_cuda",
+      "batch_size": 1,
+      "p50_ms": 0.0845,
+      "p95_ms": 0.1209,
+      "p99_ms": 0.175,
+      "mean_ms": 0.0908,
+      "throughput_per_sec": 11018,
+      "execution_providers": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ]
+    },
+    {
+      "target": "onnx_tensorrt_fp16",
+      "batch_size": 1,
+      "skipped": "TensorRT libraries not loadable; ORT fell back to CUDA EP"
+    },
+    {
+      "target": "cpu_fp32",
+      "batch_size": 32,
+      "p50_ms": 0.0972,
+      "p95_ms": 0.1874,
+      "p99_ms": 0.2116,
+      "mean_ms": 0.1076,
+      "throughput_per_sec": 297494
+    },
+    {
+      "target": "gpu_fp16",
+      "batch_size": 32,
+      "p50_ms": 0.1589,
+      "p95_ms": 0.2097,
+      "p99_ms": 0.3204,
+      "mean_ms": 0.1657,
+      "throughput_per_sec": 193097
+    },
+    {
+      "target": "onnx_cpu",
+      "batch_size": 32,
+      "p50_ms": 0.0402,
+      "p95_ms": 0.0565,
+      "p99_ms": 0.0669,
+      "mean_ms": 0.0417,
+      "throughput_per_sec": 766768,
+      "execution_providers": [
+        "CPUExecutionProvider"
+      ],
+      "model_size_kb": 70
+    },
+    {
+      "target": "onnx_cpu_int8",
+      "batch_size": 32,
+      "p50_ms": 0.0507,
+      "p95_ms": 0.0739,
+      "p99_ms": 0.0966,
+      "mean_ms": 0.0523,
+      "throughput_per_sec": 611323,
+      "execution_providers": [
+        "CPUExecutionProvider"
+      ],
+      "model_size_kb": 22
+    },
+    {
+      "target": "onnx_cuda",
+      "batch_size": 32,
+      "p50_ms": 0.1092,
+      "p95_ms": 0.1263,
+      "p99_ms": 0.1395,
+      "mean_ms": 0.1112,
+      "throughput_per_sec": 287734,
+      "execution_providers": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ]
+    },
+    {
+      "target": "onnx_tensorrt_fp16",
+      "batch_size": 32,
+      "skipped": "TensorRT libraries not loadable; ORT fell back to CUDA EP"
+    },
+    {
+      "target": "cpu_fp32",
+      "batch_size": 256,
+      "p50_ms": 0.1763,
+      "p95_ms": 0.2625,
+      "p99_ms": 0.3389,
+      "mean_ms": 0.1865,
+      "throughput_per_sec": 1372678
+    },
+    {
+      "target": "gpu_fp16",
+      "batch_size": 256,
+      "p50_ms": 0.1417,
+      "p95_ms": 0.1873,
+      "p99_ms": 0.3154,
+      "mean_ms": 0.1486,
+      "throughput_per_sec": 1722458
+    },
+    {
+      "target": "onnx_cpu",
+      "batch_size": 256,
+      "p50_ms": 0.1195,
+      "p95_ms": 0.1712,
+      "p99_ms": 0.2253,
+      "mean_ms": 0.1257,
+      "throughput_per_sec": 2036829,
+      "execution_providers": [
+        "CPUExecutionProvider"
+      ],
+      "model_size_kb": 70
+    },
+    {
+      "target": "onnx_cpu_int8",
+      "batch_size": 256,
+      "p50_ms": 0.1326,
+      "p95_ms": 0.1825,
+      "p99_ms": 0.2433,
+      "mean_ms": 0.1379,
+      "throughput_per_sec": 1855845,
+      "execution_providers": [
+        "CPUExecutionProvider"
+      ],
+      "model_size_kb": 22
+    },
+    {
+      "target": "onnx_cuda",
+      "batch_size": 256,
+      "p50_ms": 0.1211,
+      "p95_ms": 0.166,
+      "p99_ms": 0.2091,
+      "mean_ms": 0.1266,
+      "throughput_per_sec": 2022462,
+      "execution_providers": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ]
+    },
+    {
+      "target": "onnx_tensorrt_fp16",
+      "batch_size": 256,
+      "skipped": "TensorRT libraries not loadable; ORT fell back to CUDA EP"
+    }
+  ]
+}
