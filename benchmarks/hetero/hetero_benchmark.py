@@ -204,7 +204,13 @@ def benchmark_onnx(model, batch_size: int, export_path: str) -> list:
     if "TensorrtExecutionProvider" in avail:
         prov = [("TensorrtExecutionProvider", {"trt_fp16_enable": True}), "CUDAExecutionProvider", "CPUExecutionProvider"]
         sess = ort.InferenceSession(export_path, providers=prov)
-        out.append(_time_ort(sess, "onnx_tensorrt_fp16", batch_size, sess.get_providers()))
+        if "TensorrtExecutionProvider" in sess.get_providers():
+            out.append(_time_ort(sess, "onnx_tensorrt_fp16", batch_size, sess.get_providers()))
+        else:
+            # ORT lists the provider as available but could not load it (e.g. libnvinfer.so.10 missing)
+            # and silently fell back to CUDA. Timing that would mislabel a CUDA run as TensorRT.
+            out.append({"target": "onnx_tensorrt_fp16", "batch_size": batch_size,
+                        "skipped": "TensorRT libraries not loadable; ORT fell back to CUDA EP"})
     else:
         out.append({"target": "onnx_tensorrt_fp16", "batch_size": batch_size, "skipped": "TensorrtExecutionProvider not available"})
     return out

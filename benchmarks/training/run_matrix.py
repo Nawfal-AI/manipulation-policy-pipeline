@@ -125,7 +125,8 @@ def main():
     if gpus >= 2 and last_ok is not None:
         # use the most optimised configuration that actually ran (e.g. without compile if it failed)
         cumulative = good_flags
-        single_best = last_ok["samples_per_sec"]
+        # efficiency is measured against the fastest single-GPU row, not just the last one
+        single_best = max(r["samples_per_sec"] for r in results if "error" not in r)
         n = 2
         while n <= gpus:
             name = f"6 DDP x{n} GPUs"
@@ -189,7 +190,7 @@ def write_markdown(path, args, base, hw, results):
         "",
         "- A row with *vs previous* close to 1.00x means that change did not help on this hardware and workload.",
         "- High *data wait* means the run is input-bound: fix data loading before touching the model.",
-        "- DDP *scaling efficiency* = throughput / (single-GPU throughput x N). Below ~85% usually means a",
+        "- DDP *scaling efficiency* = throughput / (fastest single-GPU row x N). Below ~85% usually means a",
         "  communication or input bottleneck; very small models cannot hide all-reduce latency.",
         "- Profiler traces for the baseline and the optimised run are in `profile_*.json` (open in",
         "  https://ui.perfetto.dev) with operator tables in `profile_*.txt`.",
