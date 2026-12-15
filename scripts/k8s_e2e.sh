@@ -2,7 +2,8 @@
 # Kubernetes end-to-end: two tenant namespaces, HPA scale-out under load, zero-downtime
 # rolling update, rollback, and pod-kill recovery. Writes everything it observes to evidence/k8s/.
 #
-# Requires: docker, kind, kubectl, helm, python (with httpx, torch, numpy). Run from the repo root:
+# Requires: docker, kind, kubectl, helm, python (with httpx, torch, numpy). Run from the repo root.
+# The kind cluster name is taken from KIND_CLUSTER_NAME (default: kind):
 #   kind create cluster --config k8s/kind/kind-config.yaml && bash scripts/k8s_e2e.sh
 #
 # Used by .github/workflows/k8s-e2e.yml, and runnable locally. Exits non-zero if the HPA never
@@ -15,7 +16,7 @@ say() { echo "[k8s-e2e] $*"; }
 
 say "building image and loading it into kind"
 docker build -t policy-server:e2e . >/dev/null
-kind load docker-image policy-server:e2e
+kind load docker-image policy-server:e2e --name "${KIND_CLUSTER_NAME:-kind}"
 
 say "creating a checkpoint to serve"
 [ -f data/demos.npz ] || python generate_demos.py --num_episodes 200 >/dev/null
@@ -39,7 +40,7 @@ install_team() {  # name nodePort
     --set autoscaling.targetCPUUtilizationPercentage=50 \
     --set image.repository=policy-server --set image.tag=e2e --set image.pullPolicy=Never \
     --set checkpoint.source=configMap --set checkpoint.configMapName=policy-checkpoint \
-    --set autoscaling.minReplicas=1 --wait --timeout 180s
+    --set autoscaling.minReplicas=1 --set networkPolicy.enabled=false --wait --timeout 180s
 }
 say "deploying two isolated tenants"
 install_team robotics 30080
@@ -69,7 +70,7 @@ python scripts/loadtest.py --url "$URL" --stages 40:50 --json-out "$EV/rolling_u
 LT=$!
 sleep 5
 helm upgrade robotics "$CHART" -n team-robotics --reuse-values \
-  --set extraEnv[0].name=RELEASE_MARKER --set extraEnv[0].value=v2 --wait --timeout 180s
+  --set 'extraEnv[0].name=RELEASE_MARKER' --set 'extraEnv[0].value=v2' --wait --timeout 180s
 set +e; wait $LT; ROLL_RC=$?; set -e
 helm history robotics -n team-robotics | tee "$EV/helm_history.txt"
 say "rollback"
@@ -80,7 +81,7 @@ say "pod kill during load"
 python scripts/loadtest.py --url "$URL" --stages 60:40 --json-out "$EV/pod_kill.json" --max-error-rate 1.0 &
 LT=$!
 sleep 10
-kubectl -n team-robotics delete pod -l app=robotics-policy-server --wait=false --field-selector=status.phase=Running | head -1 || true
+kubectl -n team-robotics get pods -l app=robotics-policy-server -o name | head -1 | xargs -r kubectl -n team-robotics delete --wait=false
 wait $LT || true
 kubectl -n team-robotics get pods | tee "$EV/pods_after_kill.txt"
 

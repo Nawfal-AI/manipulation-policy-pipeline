@@ -21,13 +21,15 @@ jobs:
         with: {python-version: "3.11", cache: pip}
       - run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements.txt
+          pip install -r requirements-dev.txt   # includes httpx, needed by scripts/loadtest.py
       - uses: azure/setup-helm@v4
       - uses: helm/kind-action@v1
         with:
-          cluster_name: e2e
+          cluster_name: kind
           config: k8s/kind/kind-config.yaml
       - name: Run end-to-end scenario
+        env:
+          KIND_CLUSTER_NAME: kind
         run: bash scripts/k8s_e2e.sh
       - name: Collect cluster state on failure
         if: failure()
