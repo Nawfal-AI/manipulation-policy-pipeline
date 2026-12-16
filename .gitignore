@@ -1,7 +1,7 @@
 __pycache__/
 *.pyc
 data/
-evidence/
+/evidence/
 .pytest_cache/
 .ruff_cache/
 .venv-gpu/
@@ -30,13 +30,8 @@ benchmarks/hetero/*.onnx
 benchmarks/hetero/model_export.onnx
 
 # Grafana and MLflow runtime state
-mlruns/
-mlflow.db
-monitoring/drift/drift_report.html
 benchmarks/hetero/*_int8.onnx
 
 .venv/
 .venv*/
-venv/
-.DS_Store
-evidence/
+benchmarks/hetero/*.onnx.data

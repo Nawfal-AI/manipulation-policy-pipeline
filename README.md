@@ -35,7 +35,7 @@ the task is deliberately simple.
   [kind](https://kind.sigs.k8s.io/) cluster.
 - **Observability.** Prometheus recording and alert rules, a Grafana dashboard, Evidently drift reports, health and
   readiness endpoints. Runbook and targets: [docs/OPERATIONS.md](docs/OPERATIONS.md).
-- **Performance tooling.** An inference benchmark (PyTorch CPU/GPU, ONNX Runtime CPU/INT8/CUDA/TensorRT) and a training
+- **Performance tooling.** An inference benchmark (PyTorch CPU/GPU, ONNX Runtime CPU/INT8/CUDA, plus TensorRT where its libraries are installed) and a training
   throughput study (data loading, mixed precision, `torch.compile`, multi-GPU DDP, profiler traces).
 - **Load testing.** An open-loop HTTP load generator (`scripts/loadtest.py`) that reports p50/p95/p99 and error rate.
 - **Tested.** 26 automated tests, including the gate and router against a real (SQLite) MLflow registry.
