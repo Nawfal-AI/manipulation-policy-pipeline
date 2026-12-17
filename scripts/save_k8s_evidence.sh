@@ -59,7 +59,7 @@ print(f"pod-kill error rate       : {kill}")
 print(f"helm history entries      : {len(hist)}")
 
 if max_rep and peak and roll is not None:
-    print("\n== resume sentence (verify against the files above, then paste) ==")
+    print("\n== summary sentence (verify against the files above, then paste) ==")
     print(f"Verified in a kind cluster via GitHub Actions: HPA scaled 1 -> {max_rep} replicas under load "
           f"(peak {peak['achieved_rps']} rps, p95 {peak['p95_ms']} ms), {roll:.0%} failed requests during a rolling update, "
           f"plus rollback and pod-kill recovery.")

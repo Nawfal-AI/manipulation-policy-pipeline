@@ -1,9 +1,6 @@
 """
-FastAPI inference server: the deployment-facing wrapper around a trained
-policy checkpoint. This is the piece that plays the role of "the interface a
-Forward Deployed Engineer builds between a customer's model and their robot's
-control loop" - a well-defined API, health checks, and metrics, not just a
-model in a notebook.
+Single-model FastAPI inference server for one trained policy checkpoint, with health
+checks and Prometheus metrics.
 """
 import os
 import time
