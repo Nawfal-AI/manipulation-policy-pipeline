@@ -1,0 +1,483 @@
+09:08:40
+NAME                                                         REFERENCE                           TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: <unknown>/50%   1         3         0          15s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          15s   10.244.0.7   kind-control-plane   <none>           <none>
+
+09:08:45
+NAME                                                         REFERENCE                           TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: <unknown>/50%   1         3         1          20s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          20s   10.244.0.7   kind-control-plane   <none>           <none>
+
+09:08:50
+NAME                                                         REFERENCE                           TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: <unknown>/50%   1         3         1          25s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          25s   10.244.0.7   kind-control-plane   <none>           <none>
+
+09:08:55
+NAME                                                         REFERENCE                           TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: <unknown>/50%   1         3         1          30s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          30s   10.244.0.7   kind-control-plane   <none>           <none>
+
+09:09:00
+NAME                                                         REFERENCE                           TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: <unknown>/50%   1         3         1          35s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          35s   10.244.0.7   kind-control-plane   <none>           <none>
+
+09:09:05
+NAME                                                         REFERENCE                           TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: <unknown>/50%   1         3         1          40s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          40s   10.244.0.7   kind-control-plane   <none>           <none>
+
+09:09:10
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 21%/50%   1         3         1          45s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          45s   10.244.0.7   kind-control-plane   <none>           <none>
+
+09:09:15
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 21%/50%   1         3         1          50s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          50s   10.244.0.7   kind-control-plane   <none>           <none>
+
+09:09:20
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 21%/50%   1         3         1          55s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          55s   10.244.0.7   kind-control-plane   <none>           <none>
+
+09:09:25
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 64%/50%   1         3         1          60s
+
+NAME                                          READY   STATUS              RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running             0          60s   10.244.0.7   kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   0/1     ContainerCreating   0          0s    <none>       kind-control-plane   <none>           <none>
+
+09:09:30
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 64%/50%   1         3         1          65s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          65s   10.244.0.7   kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   0/1     Running   0          5s    10.244.0.9   kind-control-plane   <none>           <none>
+
+09:09:35
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 64%/50%   1         3         1          70s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          70s   10.244.0.7   kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          10s   10.244.0.9   kind-control-plane   <none>           <none>
+
+09:09:40
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 141%/50%   1         3         2          75s
+
+NAME                                          READY   STATUS              RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running             0          75s   10.244.0.7   kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running             0          15s   10.244.0.9   kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   0/1     ContainerCreating   0          0s    <none>       kind-control-plane   <none>           <none>
+
+09:09:45
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 141%/50%   1         3         2          80s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          80s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          20s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   0/1     Running   0          5s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:09:50
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 141%/50%   1         3         2          85s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          85s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          25s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          10s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:09:56
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 72%/50%   1         3         3          91s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          91s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          31s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          16s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:01
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 72%/50%   1         3         3          96s
+
+NAME                                          READY   STATUS    RESTARTS   AGE   IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          96s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          36s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          21s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:06
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 72%/50%   1         3         3          101s
+
+NAME                                          READY   STATUS    RESTARTS   AGE    IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          101s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          41s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          26s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:11
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 157%/50%   1         3         3          106s
+
+NAME                                          READY   STATUS    RESTARTS   AGE    IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          106s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          46s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          31s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:16
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 157%/50%   1         3         3          111s
+
+NAME                                          READY   STATUS    RESTARTS   AGE    IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          111s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          51s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          36s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:21
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 157%/50%   1         3         3          116s
+
+NAME                                          READY   STATUS    RESTARTS   AGE    IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          116s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          56s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          41s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:26
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 119%/50%   1         3         3          2m1s
+
+NAME                                          READY   STATUS    RESTARTS   AGE    IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m1s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          61s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          46s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:31
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 119%/50%   1         3         3          2m6s
+
+NAME                                          READY   STATUS    RESTARTS   AGE    IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m6s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          66s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          51s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:36
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 119%/50%   1         3         3          2m11s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m11s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          71s     10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          56s     10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:41
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 107%/50%   1         3         3          2m16s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m16s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          76s     10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          61s     10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:46
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 107%/50%   1         3         3          2m21s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m21s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          81s     10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          66s     10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:51
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 107%/50%   1         3         3          2m26s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m26s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          86s     10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          71s     10.244.0.10   kind-control-plane   <none>           <none>
+
+09:10:56
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 131%/50%   1         3         3          2m31s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m31s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          91s     10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          76s     10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:01
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 131%/50%   1         3         3          2m37s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m37s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          97s     10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          82s     10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:07
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 131%/50%   1         3         3          2m42s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m42s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          102s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          87s     10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:12
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 145%/50%   1         3         3          2m47s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m47s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          107s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          92s     10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:17
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 145%/50%   1         3         3          2m52s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m52s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          112s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          97s     10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:22
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 145%/50%   1         3         3          2m57s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          2m57s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          117s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          102s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:27
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 141%/50%   1         3         3          3m2s
+
+NAME                                          READY   STATUS    RESTARTS   AGE    IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m2s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m2s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          107s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:32
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 141%/50%   1         3         3          3m7s
+
+NAME                                          READY   STATUS    RESTARTS   AGE    IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m7s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m7s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          112s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:37
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 141%/50%   1         3         3          3m12s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m12s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m12s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          117s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:42
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 154%/50%   1         3         3          3m17s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m17s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m17s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m2s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:47
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 154%/50%   1         3         3          3m22s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m22s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m22s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m7s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:52
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 154%/50%   1         3         3          3m27s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m27s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m27s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m12s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:11:57
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 124%/50%   1         3         3          3m32s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m32s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m32s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m17s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:02
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 124%/50%   1         3         3          3m37s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m37s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m37s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m22s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:07
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 124%/50%   1         3         3          3m43s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m43s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m43s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m28s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:13
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 134%/50%   1         3         3          3m48s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m48s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m48s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m33s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:18
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 134%/50%   1         3         3          3m53s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m53s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m53s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m38s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:23
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 134%/50%   1         3         3          3m58s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          3m58s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          2m58s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m43s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:28
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 145%/50%   1         3         3          4m3s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          4m3s    10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          3m3s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m48s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:33
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 145%/50%   1         3         3          4m8s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          4m8s    10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          3m8s    10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m53s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:38
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 145%/50%   1         3         3          4m13s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          4m13s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          3m13s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          2m58s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:43
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 127%/50%   1         3         3          4m18s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          4m18s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          3m18s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          3m3s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:48
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 127%/50%   1         3         3          4m23s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          4m23s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          3m23s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          3m8s    10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:53
+NAME                                                         REFERENCE                           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 127%/50%   1         3         3          4m28s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          4m28s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          3m28s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          3m13s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:12:58
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 23%/50%   1         3         3          4m33s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          4m33s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          3m33s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          3m18s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:13:03
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 23%/50%   1         3         3          4m38s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          4m38s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          3m38s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          3m23s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:13:08
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 23%/50%   1         3         3          4m43s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          4m43s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          3m43s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          3m28s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:13:13
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 10%/50%   1         3         3          4m48s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          4m48s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          3m48s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          3m33s   10.244.0.10   kind-control-plane   <none>           <none>
+
+09:13:18
+NAME                                                         REFERENCE                           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: 10%/50%   1         3         3          4m53s
+
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+pod/robotics-policy-server-6fb578f48b-hbqpr   1/1     Running   0          4m53s   10.244.0.7    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-hvr4h   1/1     Running   0          3m53s   10.244.0.9    kind-control-plane   <none>           <none>
+pod/robotics-policy-server-6fb578f48b-x9ff6   1/1     Running   0          3m38s   10.244.0.10   kind-control-plane   <none>           <none>
+

@@ -1,0 +1,4 @@
+NAME                                      READY   STATUS    RESTARTS   AGE
+robotics-policy-server-6fb578f48b-7lv4h   1/1     Running   0          82s
+robotics-policy-server-6fb578f48b-lllrv   1/1     Running   0          31s
+robotics-policy-server-6fb578f48b-rs28v   1/1     Running   0          65s

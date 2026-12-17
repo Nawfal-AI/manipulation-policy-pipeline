@@ -1,0 +1,4 @@
+NAME                                      CPU(cores)   MEMORY(bytes)   
+robotics-policy-server-6fb578f48b-hbqpr   27m          175Mi           
+robotics-policy-server-6fb578f48b-hvr4h   2m           175Mi           
+robotics-policy-server-6fb578f48b-x9ff6   2m           175Mi           

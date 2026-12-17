@@ -1,0 +1,20 @@
+team-robotics        Active   16s
+team-vision          Active   7s
+NAMESPACE       NAME             REQUEST                                                        LIMIT                                          AGE
+team-robotics   robotics-quota   pods: 1/6, requests.cpu: 100m/1, requests.memory: 256Mi/1Gi    limits.cpu: 500m/2, limits.memory: 512Mi/2Gi   14s
+team-vision     vision-quota     pods: 1/12, requests.cpu: 100m/4, requests.memory: 512Mi/4Gi   limits.cpu: 500m/8, limits.memory: 1Gi/8Gi     6s
+NAMESPACE       NAME                                     READY   UP-TO-DATE   AVAILABLE   AGE
+team-robotics   deployment.apps/robotics-policy-server   1/1     1            1           15s
+team-vision     deployment.apps/vision-policy-server     1/1     1            1           7s
+
+NAMESPACE       NAME                             TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+team-robotics   service/robotics-policy-server   NodePort   10.96.178.25    <none>        80:30080/TCP   15s
+team-vision     service/vision-policy-server     NodePort   10.96.106.199   <none>        80:30081/TCP   7s
+
+NAMESPACE       NAME                                                         REFERENCE                           TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+team-robotics   horizontalpodautoscaler.autoscaling/robotics-policy-server   Deployment/robotics-policy-server   cpu: <unknown>/50%   1         3         0          15s
+team-vision     horizontalpodautoscaler.autoscaling/vision-policy-server     Deployment/vision-policy-server     cpu: <unknown>/50%   1         6         0          7s
+
+NAMESPACE       NAME                                                MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+team-robotics   poddisruptionbudget.policy/robotics-policy-server   N/A             1                 1                     15s
+team-vision     poddisruptionbudget.policy/vision-policy-server     N/A             1                 1                     7s

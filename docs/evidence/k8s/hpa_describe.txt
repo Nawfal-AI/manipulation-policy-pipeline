@@ -1,0 +1,44 @@
+Name:                                                  robotics-policy-server
+Namespace:                                             team-robotics
+Labels:                                                app=robotics-policy-server
+                                                       app.kubernetes.io/instance=robotics
+                                                       app.kubernetes.io/managed-by=Helm
+                                                       app.kubernetes.io/name=policy-server
+                                                       app.kubernetes.io/version=1.1.0
+                                                       helm.sh/chart=manipulation-policy-0.2.0
+                                                       team=robotics
+Annotations:                                           meta.helm.sh/release-name: robotics
+                                                       meta.helm.sh/release-namespace: team-robotics
+CreationTimestamp:                                     Thu, 17 Dec 2026 09:08:25 +0000
+Reference:                                             Deployment/robotics-policy-server
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  10% (10m) / 50%
+Min replicas:                                          1
+Max replicas:                                          3
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 2  Period: 15 seconds
+  Scale Down:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Percent  Value: 100  Period: 15 seconds
+Deployment pods:       3 current / 3 desired
+Conditions:
+  Type            Status  Reason               Message
+  ----            ------  ------               -------
+  AbleToScale     True    ScaleDownStabilized  recent recommendations were higher than current one, applying the highest recent recommendation
+  ScalingActive   True    ValidMetricFound     the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  False   DesiredWithinRange   the desired count is within the acceptable range
+Events:
+  Type     Reason                        Age    From                       Message
+  ----     ------                        ----   ----                       -------
+  Warning  FailedGetResourceMetric       4m43s  horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  4m43s  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedGetResourceMetric       4m28s  horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  4m28s  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             3m58s  horizontal-pod-autoscaler  New size: 2; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             3m43s  horizontal-pod-autoscaler  New size: 3; reason: cpu resource utilization (percentage of request) above target

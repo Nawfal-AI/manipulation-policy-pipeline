@@ -212,8 +212,9 @@ docs/                                   GATES.md, OPERATIONS.md, screenshots
   moving to model aliases is the next step.
 - Checkpoints are mounted into pods (ConfigMap, PVC or hostPath); pods do not pull from the registry themselves.
 - The drift gate only compares two datasets you give it; with a single file it splits by episode as a wiring check.
-- The Helm chart is linted and rendered in CI. The Kubernetes scenario (`scripts/k8s_e2e.sh`) is provided to exercise it on
-  a real cluster; results of such a run are not included in this repository yet.
+- The Kubernetes scenario (`scripts/k8s_e2e.sh`) runs on a kind cluster in GitHub Actions: two tenants, HPA scale-out under
+  load, a rolling update with no failed requests, rollback and pod-kill recovery. The captured output is in
+  [docs/evidence/k8s](docs/evidence/k8s). It is a single-node local cluster, not a production deployment.
 
 ## Contributing
 

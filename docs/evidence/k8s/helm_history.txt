@@ -1,0 +1,7 @@
+REVISION	UPDATED                 	STATUS    	CHART                    	APP VERSION	DESCRIPTION     
+1       	Thu Dec 17 09:08:24 2026	superseded	manipulation-policy-0.2.0	1.1.0      	Install complete
+2       	Thu Dec 17 09:13:28 2026	deployed  	manipulation-policy-0.2.0	1.1.0      	Upgrade complete
+REVISION	UPDATED                 	STATUS    	CHART                    	APP VERSION	DESCRIPTION     
+1       	Thu Dec 17 09:08:24 2026	superseded	manipulation-policy-0.2.0	1.1.0      	Install complete
+2       	Thu Dec 17 09:13:28 2026	superseded	manipulation-policy-0.2.0	1.1.0      	Upgrade complete
+3       	Thu Dec 17 09:14:13 2026	deployed  	manipulation-policy-0.2.0	1.1.0      	Rollback to 1   

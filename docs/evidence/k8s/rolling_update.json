@@ -1,0 +1,17 @@
+{
+  "url": "http://localhost:30080/predict",
+  "stages": [
+    {
+      "target_rps": 40.0,
+      "seconds": 50.0,
+      "sent": 2000,
+      "errors": 0,
+      "error_rate": 0.0,
+      "achieved_rps": 40.0,
+      "p50_ms": 2.93,
+      "p95_ms": 3.82,
+      "p99_ms": 5.33
+    }
+  ],
+  "overall_error_rate": 0.0
+}

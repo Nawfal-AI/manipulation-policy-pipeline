@@ -1,0 +1,61 @@
+{
+  "url": "http://localhost:30080/predict",
+  "stages": [
+    {
+      "target_rps": 20.0,
+      "seconds": 20.0,
+      "sent": 400,
+      "errors": 0,
+      "error_rate": 0.0,
+      "achieved_rps": 20.0,
+      "p50_ms": 3.35,
+      "p95_ms": 3.86,
+      "p99_ms": 4.18
+    },
+    {
+      "target_rps": 150.0,
+      "seconds": 40.0,
+      "sent": 6000,
+      "errors": 0,
+      "error_rate": 0.0,
+      "achieved_rps": 150.0,
+      "p50_ms": 2.37,
+      "p95_ms": 3.1,
+      "p99_ms": 3.66
+    },
+    {
+      "target_rps": 500.0,
+      "seconds": 90.0,
+      "sent": 45000,
+      "errors": 0,
+      "error_rate": 0.0,
+      "achieved_rps": 456.7,
+      "p50_ms": 1890.82,
+      "p95_ms": 8201.63,
+      "p99_ms": 9122.2
+    },
+    {
+      "target_rps": 500.0,
+      "seconds": 60.0,
+      "sent": 30000,
+      "errors": 0,
+      "error_rate": 0.0,
+      "achieved_rps": 467.0,
+      "p50_ms": 912.6,
+      "p95_ms": 4075.29,
+      "p99_ms": 4934.89
+    },
+    {
+      "target_rps": 20.0,
+      "seconds": 60.0,
+      "sent": 1200,
+      "errors": 0,
+      "error_rate": 0.0,
+      "achieved_rps": 20.0,
+      "p50_ms": 3.21,
+      "p95_ms": 3.9,
+      "p99_ms": 4.6
+    }
+  ],
+  "overall_error_rate": 0.0
+}
