@@ -56,7 +56,7 @@ from models import BCPolicy, DiffusionPolicy  # noqa: E402
 # blocking when the tracking server is down). A readiness probe or a request must fail fast,
 # so bound the retry budget unless the operator has set their own.
 os.environ.setdefault("MLFLOW_HTTP_REQUEST_MAX_RETRIES", "2")
-os.environ.setdefault("MLFLOW_HTTP_REQUEST_BACKOFF_FACTOR", "0.5")
+os.environ.setdefault("MLFLOW_HTTP_REQUEST_BACKOFF_FACTOR", "1")
 os.environ.setdefault("MLFLOW_HTTP_REQUEST_TIMEOUT", "5")
 
 from mlflow import MlflowClient  # noqa: E402

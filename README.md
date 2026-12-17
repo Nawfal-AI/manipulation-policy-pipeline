@@ -160,7 +160,7 @@ For GPU numbers, run `scripts/gpu_run.sh` on a GPU machine or `notebooks/kaggle_
 | `MLFLOW_TRACKING_URI` | `http://localhost:5000` (router) | all MLflow tools | tracking / registry location |
 | `RESOLVE_TTL_SECONDS` | `10` | router | how long a stage-to-version lookup is cached; bounds how fast a promotion or rollback takes effect |
 | `MODEL_CACHE_SIZE` | `8` | router | maximum model versions held in memory |
-| `MLFLOW_HTTP_REQUEST_MAX_RETRIES` / `_BACKOFF_FACTOR` / `_TIMEOUT` | `2` / `0.5` / `5` | router | bounded MLflow retries so probes fail in seconds |
+| `MLFLOW_HTTP_REQUEST_MAX_RETRIES` / `_BACKOFF_FACTOR` / `_TIMEOUT` | `2` / `1` / `5` | router | bounded MLflow retries so probes fail in seconds |
 | `CHECKPOINT_PATH` | `checkpoints/bc_policy.pt` | `serve.py` | checkpoint for the single-model server |
 
 Gate thresholds are command-line flags (`--max-loss`, `--min-success`, `--max-latency-ms`, `--drift-threshold`,
@@ -203,11 +203,7 @@ benchmarks/hetero/, benchmarks/training/   inference benchmark, training through
 scripts/                                gate_e2e.sh, k8s_e2e.sh, loadtest.py, gpu_run.sh
 tests/                                  pytest suite
 docs/                                   GATES.md, OPERATIONS.md, screenshots
-ansible/                                deployment of the stack to a Linux host
 ```
-
-Design notes: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md), [PLATFORM_DESIGN_V2.md](PLATFORM_DESIGN_V2.md),
-[DEPLOYMENT_RUNBOOK.md](DEPLOYMENT_RUNBOOK.md).
 
 ## Limitations
 

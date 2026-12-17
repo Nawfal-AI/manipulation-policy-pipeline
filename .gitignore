@@ -35,3 +35,4 @@ benchmarks/hetero/*_int8.onnx
 .venv/
 .venv*/
 benchmarks/hetero/*.onnx.data
+benchmarks/hetero/results_ci_cpu.*
